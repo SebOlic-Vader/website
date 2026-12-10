@@ -34,6 +34,10 @@ button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
 button.link{border:0;background:none;color:var(--mut);padding:4px;text-decoration:underline}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:600px){.row{grid-template-columns:1fr}}
+.ampRow{display:grid;grid-template-columns:14px minmax(150px,210px) 1fr auto;gap:8px;align-items:center;margin:6px 0}
+.ampRow .dot{width:14px;height:14px}
+@media (max-width:600px){.ampRow{grid-template-columns:14px 1fr auto}.ampRow input{grid-column:1/-1}}
+.addAmp{margin-top:6px;font-size:.9rem;padding:6px 12px}
 #msg{color:var(--mut);margin-left:12px}
 </style>
 </head>
@@ -97,14 +101,18 @@ button.link{border:0;background:none;color:var(--mut);padding:4px;text-decoratio
 <label>Thema<small>Ein Stichwort, zum Beispiel Datenschutz oder Grenze zum Support</small><input type="text" data-k="thema"></label>
 <label>Am Assistenten<small>Woran zeigt sich das Thema bei diesem Assistenten?</small><textarea data-k="am"></textarea></label>
 <label>Hintergrund<small>Was muss eine Schulleitung dazu wissen? Bitte kurz erklären und kein Vorwissen voraussetzen.</small><textarea data-k="hg"></textarea></label>
-<label>Ampel</label>
-<div class="amp" role="radiogroup" aria-label="Ampel">
-<label><input type="radio" value="rot"><span class="dot" style="background:var(--r)"></span>Rot: geht gar nicht</label>
-<label><input type="radio" value="gelb"><span class="dot" style="background:var(--y)"></span>Gelb: nur mit Prüfung</label>
-<label><input type="radio" value="gruen"><span class="dot" style="background:var(--g)"></span>Grün: dafür geeignet</label>
-</div>
-<label>Regel in einem Satz<input type="text" data-k="regel"></label>
+<label>Ampel<small>Was geht, was geht nur mit Prüfung, was geht gar nicht? Legen Sie so viele Einträge an, wie Sie brauchen.</small></label>
+<div class="amps"></div>
+<button type="button" class="addAmp">Ampel-Eintrag hinzufügen</button>
 <label>Im Lehrgang<small>Womit lässt sich das Thema im Lehrgang zeigen oder besprechen?</small><textarea data-k="lg"></textarea></label>
+</div>
+</template>
+<template id="tplAmp">
+<div class="ampRow">
+<span class="dot"></span>
+<select aria-label="Farbe"><option value="rot">Rot: geht gar nicht</option><option value="gelb">Gelb: nur mit Prüfung</option><option value="gruen">Grün: dafür geeignet</option></select>
+<input type="text" aria-label="Aussage" placeholder="Was genau? Zum Beispiel: echte Schülernamen eingeben">
+<button type="button" class="link delAmp" aria-label="Eintrag entfernen">Entfernen</button>
 </div>
 </template>
 
@@ -115,17 +123,31 @@ const PRESET={"ASV-Buddy":[
  {thema:"Rechtsfragen",am:"Schulrechtliche Fragen wie Zulassung oder Einbringung nicht allein auf die KI stützen, sondern GSO bzw. KMS heranziehen."},
  {thema:"Folgenreiche Schritte",am:"Vor Schritten mit schulweiter Wirkung (neues Schuljahr, Jahresabschluss, Rücksichern) eine Datensicherung anlegen und das Vorgehen abstimmen."}]};
 const $=id=>document.getElementById(id), topics=$("topics"), tpl=$("tpl");
-let n=0;
+const COL={rot:"var(--r)",gelb:"var(--y)",gruen:"var(--g)"};
+function addAmp(box,d={}){
+  const r=$("tplAmp").content.firstElementChild.cloneNode(true);
+  const sel=r.querySelector("select"),dot=r.querySelector(".dot");
+  sel.value=d.farbe||"rot"; r.querySelector("input").value=d.text||"";
+  const paint=()=>dot.style.background=COL[sel.value]; sel.onchange=()=>{paint();save()}; paint();
+  r.querySelector(".delAmp").onclick=()=>{r.remove();save()};
+  box.appendChild(r);
+}
 function addTopic(d={}){
-  const el=tpl.content.firstElementChild.cloneNode(true); n++;
+  const el=tpl.content.firstElementChild.cloneNode(true);
   el.querySelectorAll("[data-k]").forEach(i=>i.value=d[i.dataset.k]||"");
-  el.querySelectorAll("input[type=radio]").forEach(r=>{r.name="amp"+n;r.checked=d.ampel===r.value});
+  const box=el.querySelector(".amps");
+  let amps=d.ampeln||[];
+  if(!amps.length&&(d.ampel||d.regel))amps=[{farbe:d.ampel||"rot",text:d.regel||""}];
+  if(!amps.length)amps=[{}];
+  amps.forEach(a=>addAmp(box,a));
+  el.querySelector(".addAmp").onclick=()=>{addAmp(box);save()};
   el.querySelector(".del").onclick=()=>{el.remove();save()};
   topics.appendChild(el);
 }
 function collect(){
   return {name:$("name").value,prompt:$("prompt").value,zweck:$("zweck").value,beschr:$("beschr").value,sys:$("sys").value,link:$("link").value,wer:$("wer").value,stand:$("stand").value,
-    themen:[...topics.children].map(el=>{const o={};el.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value);const c=el.querySelector("input[type=radio]:checked");o.ampel=c?c.value:"";return o})};
+    themen:[...topics.children].map(el=>{const o={};el.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value);
+      o.ampeln=[...el.querySelectorAll(".ampRow")].map(r=>({farbe:r.querySelector("select").value,text:r.querySelector("input").value})).filter(a=>a.text.trim());return o})};
 }
 function save(){try{localStorage.setItem("lernkarte-formular",JSON.stringify(collect()))}catch(e){}}
 function load(){
@@ -136,15 +158,15 @@ function load(){
 $("add").onclick=()=>{addTopic();save()};
 $("name").onchange=()=>{
   const p=PRESET[$("name").value];
-  const empty=[...topics.querySelectorAll("[data-k]")].every(i=>!i.value);
+  const empty=[...topics.querySelectorAll("[data-k], .ampRow input")].every(i=>!i.value);
   if(empty){topics.innerHTML="";(p||[{}]).forEach(addTopic)}
   save();
 };
 $("f").addEventListener("input",save);
-const AMP={rot:"Rot",gelb:"Gelb",gruen:"Grün","":""};
+const AMP={rot:"Rot",gelb:"Gelb",gruen:"Grün"};
 function toMd(d){
   let m="# Lernkarte: "+d.name+"\n\n## Teil 1: Der Assistent\n\n**Einsatzzweck:** "+d.zweck+"\n\n**Beschreibung:** "+d.beschr+"\n\n**KI-System:** "+d.sys+"\n\n**Link:** "+d.link+"\n\n**Systemprompt:**\n\n"+d.prompt+"\n\n## Teil 2: Themen für den Lehrgang\n";
-  d.themen.forEach((t,i)=>{m+="\n### Thema "+(i+1)+": "+t.thema+"\n\n**Am Assistenten:** "+t.am+"\n\n**Hintergrund:** "+t.hg+"\n\n**Ampel:** "+AMP[t.ampel]+"\n\n**Regel:** "+t.regel+"\n\n**Im Lehrgang:** "+t.lg+"\n"});
+  d.themen.forEach((t,i)=>{m+="\n### Thema "+(i+1)+": "+t.thema+"\n\n**Am Assistenten:** "+t.am+"\n\n**Hintergrund:** "+t.hg+"\n\n**Ampel:**\n\n"+(t.ampeln.map(a=>"- "+AMP[a.farbe]+": "+a.text).join("\n")||"- ")+"\n\n**Im Lehrgang:** "+t.lg+"\n"});
   return m+"\n## Teil 3: Stand\n\n**Ausgefüllt von:** "+d.wer+"\n\n**Stand:** "+d.stand+"\n";
 }
 $("f").addEventListener("submit",e=>{
