@@ -11,6 +11,9 @@ export default function (eleventyConfig) {
   // die Offline-Einzeldatei SCORM-Packer.html wird zum Herunterladen mitkopiert.
   eleventyConfig.addPassthroughCopy({ "src/scorm-packer/SCORM-Packer.html": "scorm-packer/SCORM-Packer.html" });
   eleventyConfig.ignores.add("src/scorm-packer/SCORM-Packer.html");
+  // Lernkarten-Formular der Redaktion „KI in der Schulverwaltung“: eigenständige Seite, wird unverändert kopiert.
+  eleventyConfig.addPassthroughCopy({ "src/lernkarten-formular": "lernkarten-formular" });
+  eleventyConfig.ignores.add("src/lernkarten-formular/**");
   eleventyConfig.addPassthroughCopy({ "src/.nojekyll": ".nojekyll" });
 
   eleventyConfig.addCollection("posts", (api) =>
