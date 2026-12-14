@@ -14,6 +14,8 @@ export default function (eleventyConfig) {
   // Lernkarten-Formular der Redaktion „KI in der Schulverwaltung“: eigenständige Seite, wird unverändert kopiert.
   eleventyConfig.addPassthroughCopy({ "src/lernkarten-formular": "lernkarten-formular" });
   eleventyConfig.ignores.add("src/lernkarten-formular/**");
+  eleventyConfig.addPassthroughCopy({ "src/lernkarten-entwurf": "lernkarten-entwurf" });
+  eleventyConfig.ignores.add("src/lernkarten-entwurf/**");
   eleventyConfig.addPassthroughCopy({ "src/.nojekyll": ".nojekyll" });
 
   eleventyConfig.addCollection("posts", (api) =>
