@@ -159,27 +159,31 @@ a.btn{text-decoration:none;display:inline-block}
 .a-zeile.leer .a-text{color:var(--grau);font-style:italic}
 #druck{display:none}
 @media print{
-  @page{size:A5 landscape;margin:8mm}
-  body{background:#fff;font-size:10px;line-height:1.38}
-  .karte{display:block!important}
-  .k-fuss{break-before:avoid}
-  .block{font-size:10px!important}
-  .block h4{font-size:10px}
-  .a-zeile{grid-template-columns:22px 1fr!important;gap:6px!important}
-  .a-zeile .licht{width:18px;height:18px;font-size:11px}
-  .a-zeile strong{font-size:11px}
-  .kopf,.intro,.nav,.werkzeug,.btn,details.wortlaut,.nurschirm{display:none!important}
-  main{padding:0;max-width:none}
-  .deck{display:block}
-  #karte{display:none}
+  @page{size:A4 portrait;margin:12mm}
+  html,body{background:#fff!important}
+  body{font-size:10.5px;line-height:1.4}
+  .kopf,.intro,.nav,.werkzeug,.btn,details.wortlaut,.nurschirm,#karte{display:none!important}
+  main{padding:0;max-width:none;margin:0}
+  .deck{display:block!important}
   #druck{display:block}
-  #druck .karte{border-width:1.5px;border-radius:6px;break-after:page;overflow:visible}
-  #druck .karte:last-child{break-after:auto}
-  .thema{break-inside:avoid;padding:8px;gap:6px}
-  .zwei{grid-template-columns:1fr 1fr!important}
-  .k-titel h3{font-size:18px}.thema>h4{font-size:14px}
-  .a-zeile{padding:3px 6px;break-inside:avoid}.a-zeile .a-text{font-size:10px;line-height:1.3}
-  .k-body{padding:8px 10px;gap:8px}
+  #druck .karte{display:block!important;overflow:visible!important;border:1.5px solid var(--blau);border-radius:6px}
+  #druck .karte+.karte{break-before:page;page-break-before:always}
+  .k-kopf{padding:8px 12px}
+  .k-titel h3{font-size:19px}
+  .k-body{display:block!important;padding:8px 12px}
+  .k-body>*{margin-bottom:8px}
+  .block,.block p{font-size:10.5px!important}
+  .block h4{font-size:10.5px}
+  .thema{display:block!important;padding:8px 10px;break-inside:avoid;page-break-inside:avoid}
+  .thema>h4{font-size:13.5px;margin-bottom:6px}
+  .zwei{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+  .zwei>div{gap:8px!important}
+  .ampel{gap:4px!important}
+  .a-zeile{padding:3px 7px;grid-template-columns:20px 1fr!important;gap:6px!important;break-inside:avoid}
+  .a-zeile .licht{width:17px;height:17px;font-size:10px}
+  .a-zeile strong{font-size:10.5px}
+  .a-zeile .a-text{font-size:10px;line-height:1.3}
+  .k-fuss{padding:6px 12px;font-size:9.5px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -202,7 +206,7 @@ a.btn{text-decoration:none;display:inline-block}
           <button id="b-vorn" aria-pressed="true">Vorderseite: Assistent und Themen</button>
           <button id="b-hinten" aria-pressed="false">Rückseite: Assistent und Systemprompt</button>
         </div>
-        <button class="btn hell" id="b-druck">Karte drucken (A5)</button>
+        <button class="btn hell" id="b-druck">Karte drucken</button>
       </div>
       <div id="karte"></div>
       <div id="druck"></div>
