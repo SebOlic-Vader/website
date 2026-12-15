@@ -101,6 +101,14 @@ th{background:var(--blau);color:#fff;font-family:var(--display);font-weight:500}
 .nav .gruppe{display:grid;gap:4px}
 .nav button{width:100%;text-align:left;background:var(--hellblau);border:1.5px solid transparent;border-radius:6px;padding:7px 9px;font-size:14.5px;color:var(--tinte)}
 .nav button[aria-current="true"]{border-color:var(--blau);background:#fff;font-weight:700}
+.b-komm{--bf:var(--magenta)} .b-orga{--bf:var(--mittelblau)} .b-pers{--bf:#E0B800} .b-buddy{--bf:var(--blau)}
+.nav h5.bereich-kopf{font-family:var(--display);font-size:13.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--tinte);margin:6px 0 0;display:flex;align-items:center;gap:7px}
+.nav h5 .punkt{width:11px;height:11px;border-radius:50%;background:var(--bf,var(--grau));flex:none}
+.nav button[class^="b-"]{border-left:6px solid var(--bf)}
+.nav button[class^="b-"][aria-current="true"]{border-left:6px solid var(--bf)}
+.k-kopf[class*=" b-"]{border-top:8px solid var(--bf);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.chip.bereich{background:var(--bf);color:#fff;border-color:var(--bf);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.b-pers .chip.bereich{color:var(--tinte)}
 .nav .leer{font-size:13px;color:var(--grau);padding-left:9px}
 .seiten{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .seiten button{border-radius:999px;border:1.5px solid var(--blau);background:#fff;color:var(--blau);padding:6px 14px;font-family:var(--display);font-size:15px}
@@ -300,8 +308,19 @@ const BLANKOTHEMA = {ampel:[{farbe:"Rot"},{farbe:"Gelb"},{farbe:"Grün"}]};
 function ampel(a){
   return '<div class="ampel">' + a.map(e => '<div class="a-zeile ' + ART[e.farbe][0] + (e.text ? "" : " leer") + '"><div class="licht" aria-hidden="true">' + ART[e.farbe][1] + '</div><div><strong>' + esc(e.farbe) + '</strong><span class="a-text">' + (e.text ? esc(e.text) : "Wird von der Redaktion ergänzt.") + "</span></div></div>").join("") + "</div>";
 }
+const BEREICHE = [
+  {id:"komm", name:"Kommunikation", karten:["Adressatenorientierung bei Elternkommunikation","Öffentlichkeitsarbeit","Adressatenbezug und Verständlichkeit"]},
+  {id:"orga", name:"Organisation", karten:[]},
+  {id:"pers", name:"Personal und Gespräche", karten:["Herausfordernde Gesprächssituationen"]},
+  {id:"buddy", name:"Buddies", karten:[]}
+];
+function bereich(k){
+  const t = String(k.title || "").trim();
+  return BEREICHE.find(b => b.karten.includes(t)) || (/buddy/i.test(t) ? BEREICHE[3] : null);
+}
 function kopf(k){
-  return '<div class="k-kopf"><div class="k-titel"><h3>' + esc(k.title) + '</h3><div class="feld">Lernkarte für Schulleitungen</div></div>' + (k.system ? '<span class="chip">' + esc(k.system) + "</span>" : "") + "</div>";
+  const b = bereich(k);
+  return '<div class="k-kopf' + (b ? " b-" + b.id : "") + '"><div class="k-titel"><h3>' + esc(k.title) + '</h3><div class="feld">Lernkarte für Schulleitungen</div></div>' + (b ? '<span class="chip bereich">' + esc(b.name) + "</span>" : "") + (k.system ? '<span class="chip">' + esc(k.system) + "</span>" : "") + "</div>";
 }
 function fuss(k, s){
   return '<div class="k-fuss"><span>KI in der Schulverwaltung' + (k.von ? " · Ausgefüllt von: " + esc(k.von) : "") + "</span><span>" + s + (k.stand ? " · Stand: " + esc(k.stand) : " · in Arbeit") + "</span></div>";
@@ -328,8 +347,8 @@ function hinten(k){
 function zeichne(){
   const A = alle(); if (aktiv >= A.length) aktiv = 0;
   const k = A[aktiv];
-  const knopf = (c, n) => '<div class="gruppe"><button data-n="' + n + '" aria-current="' + (n === aktiv) + '">' + esc(c.title || "Ohne Namen") + (c.leer ? '<span class="status">Karte in Arbeit</span>' : "") + "</button></div>";
-  document.getElementById("nav").innerHTML = "<h4>ASSISTENTEN</h4>" + KARTEN.map(knopf).join("") +
+  const knopf = (c, n) => '<div class="gruppe"><button' + (bereich(c) ? ' class="b-' + bereich(c).id + '"' : "") + ' data-n="' + n + '" aria-current="' + (n === aktiv) + '">' + esc(c.title || "Ohne Namen") + (c.leer ? '<span class="status">Karte in Arbeit</span>' : "") + "</button></div>";
+  document.getElementById("nav").innerHTML = "<h4>ASSISTENTEN</h4>" + BEREICHE.concat([null]).map(b => { const g = KARTEN.map((c, n) => bereich(c) === b ? knopf(c, n) : "").join(""); return g ? '<h5 class="bereich-kopf' + (b ? " b-" + b.id : "") + '"><span class="punkt" aria-hidden="true"></span>' + (b ? esc(b.name) : "Weitere") + "</h5>" + g : ""; }).join("") +
     '<h4 class="eigen-kopf">EIGENE KARTEN</h4><p class="hinw">Nur in diesem Browser sichtbar.</p>' + EIGENE.map((d, n) => knopf(ausForm(d), KARTEN.length + n)).join("") +
     '<div class="gruppe"><button class="btn" id="b-laden">Lernkarte laden</button></div>';
   document.getElementById("eigenhinweis").hidden = !k.eigen;
