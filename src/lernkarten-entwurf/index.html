@@ -216,6 +216,14 @@ a.btn{text-decoration:none;display:inline-block}
 .nav button .status{display:block;font-family:var(--body);font-size:12.5px;color:var(--grau);font-weight:400}
 .leerfeld{color:var(--grau);font-style:italic}
 .a-zeile.leer .a-text{color:var(--grau);font-style:italic}
+/* Seitenkopf: mittig, so breit wie der Kartenbereich, Schrift wächst mit dem Bildschirm */
+.kopf{padding:clamp(14px,1.6vw,22px) 0}
+.kopf-in{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,44px);align-items:center}
+.kopf h1{font-size:clamp(23px,2.5vw,36px);margin:3px 0 8px}
+.kopf p{max-width:none;font-size:clamp(14.5px,1.05vw,16.5px)}
+.kopf h2.nutzen{font-size:clamp(16px,1.25vw,19px);margin:0 0 5px}
+.kopf ul.nutzen{max-width:none;font-size:clamp(14px,1vw,15.5px);line-height:1.4;gap:2px;margin:0}
+@media (max-width:860px){.kopf-in{grid-template-columns:1fr;gap:12px;padding:0 16px}}
 #druck{display:none}
 @media print{
   .nur-leitung{display:none!important}
@@ -278,15 +286,21 @@ a.btn{text-decoration:none;display:inline-block}
 </head>
 <body>
 <header class="kopf">
-  <p class="eyebrow">KI in der Schulverwaltung</p>
-  <h1>Lernkarten zu den Assistenten für Schulleitungen</h1>
-  <h2 class="nutzen">So nutzen Sie die Lernkarten</h2>
-  <p>Anhand konkreter KI-Assistenten setzen Sie sich mit den Möglichkeiten und Grenzen des Einsatzes von KI-Systemen in der Schulverwaltung auseinander.</p>
-  <ul class="nutzen">
-    <li>Informieren Sie sich über den Einsatzzweck des jeweiligen Assistenten und die damit verbundenen fachlichen und datenschutzrechtlichen Aspekte.</li>
-    <li>Nutzen Sie die Ampel, um mögliche Anwendungsszenarien einzuordnen.</li>
-    <li>Erproben Sie die Assistenten anhand der Impulse für den Lehrgang. Den jeweiligen Link und Systemprompt finden Sie auf der Rückseite.</li>
-  </ul>
+  <div class="kopf-in">
+    <div>
+      <p class="eyebrow">KI in der Schulverwaltung</p>
+      <h1>Lernkarten zu den Assistenten für Schulleitungen</h1>
+      <p>Anhand konkreter KI-Assistenten setzen Sie sich mit den Möglichkeiten und Grenzen des Einsatzes von KI-Systemen in der Schulverwaltung auseinander.</p>
+    </div>
+    <div>
+      <h2 class="nutzen">So nutzen Sie die Lernkarten</h2>
+      <ul class="nutzen">
+        <li>Informieren Sie sich über den Einsatzzweck des jeweiligen Assistenten und die damit verbundenen fachlichen und datenschutzrechtlichen Aspekte.</li>
+        <li>Nutzen Sie die Ampel, um mögliche Anwendungsszenarien einzuordnen.</li>
+        <li>Erproben Sie die Assistenten anhand der Impulse für den Lehrgang. Den jeweiligen Link und Systemprompt finden Sie auf der Rückseite.</li>
+      </ul>
+    </div>
+  </div>
 </header>
 <main>
   <section class="legende nurschirm" aria-labelledby="leg-h">
