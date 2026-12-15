@@ -186,6 +186,11 @@ a.btn{text-decoration:none;display:inline-block}
   .k-fuss{padding:6px 12px;font-size:9.5px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.nav .eigen-kopf{margin-top:10px;border-top:1px solid var(--linie);padding-top:10px}
+.nav .hinw{font-size:12.5px;color:var(--grau)}
+.nav button.btn{background:var(--blau);color:#fff;text-align:center;font-family:var(--display);font-size:15px}
+.aktionen{display:flex;gap:8px;flex-wrap:wrap}
+.eigenhinweis{background:var(--rosa);border-left:4px solid var(--magenta);padding:8px 12px;border-radius:0 6px 6px 0;font-size:14px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -196,7 +201,7 @@ a.btn{text-decoration:none;display:inline-block}
 </header>
 <main>
   <div class="intro">
-    <ol class="schritte"><li>Assistent wählen</li><li>Vorderseite lesen: Einsatzzweck, Themen, Ampel</li><li>Rückseite: Assistent öffnen oder Systemprompt kopieren</li></ol>
+    <ol class="schritte"><li>Assistent wählen</li><li>Vorderseite lesen: Einsatzzweck, Themen, Ampel</li><li>Rückseite: Assistent öffnen oder Systemprompt kopieren</li><li>Redaktion: Karte laden, bearbeiten und als Datei speichern</li></ol>
   </div>
   <div class="deck">
     <nav class="nav" id="nav" aria-label="Kartenübersicht"></nav>
@@ -206,8 +211,15 @@ a.btn{text-decoration:none;display:inline-block}
           <button id="b-vorn" aria-pressed="true">Vorderseite: Assistent und Themen</button>
           <button id="b-hinten" aria-pressed="false">Rückseite: Assistent und Systemprompt</button>
         </div>
-        <button class="btn hell" id="b-druck">Karte drucken</button>
+        <div class="aktionen">
+          <button class="btn hell" id="b-bearb">Karte bearbeiten</button>
+          <button class="btn hell" id="b-datei" hidden>Als Datei speichern</button>
+          <button class="btn hell" id="b-weg" hidden>Entfernen</button>
+          <button class="btn hell" id="b-druck">Karte drucken</button>
+        </div>
       </div>
+      <div id="eigenhinweis" class="eigenhinweis" hidden>Diese Karte liegt nur in Ihrem Browser. Damit die Redaktion sie sieht, speichern Sie sie als Datei und hängen sie auf der TaskCard an die Karte des Assistenten.</div>
+      <input type="file" id="datei" accept=".md,.txt,text/markdown,text/plain" hidden>
       <div id="karte"></div>
       <div id="druck"></div>
     </div>
@@ -220,8 +232,44 @@ const block = (titel, inhalt, cls) => '<div class="block ' + (cls||"") + '"><h4>
 const absatz = s => s.split(/\n+/).filter(x => x.trim()).map(x => "<p>" + esc(x.trim()) + "</p>").join("");
 const LEER = '<p class="leerfeld">Wird von der Redaktion ergänzt.</p>';
 const ART = {Rot:["a-r","✕"], Gelb:["a-y","!"], "Grün":["a-g","✓"]};
-let aktiv = Math.max(0, KARTEN.findIndex(k => !k.leer)), seite = "vorn";
 
+const FARBE={Rot:"rot",Gelb:"gelb","Grün":"gruen"};
+function fromMd(x){
+  x=x.replace(/\r\n?/g,"\n");
+  const NX="Einsatzzweck|Beschreibung|KI-System|Link|Systemprompt|Am Assistenten|Hintergrund|Ampel|Im Lehrgang|Ausgefüllt von|Stand";
+  const feld=(t,n)=>{const m=t.match(new RegExp("\\*\\*"+n+":\\*\\*([\\s\\S]*?)(?=\\n\\*\\*(?:"+NX+"):\\*\\*|$)"));return m?m[1].trim():""};
+  const nm=x.match(/^#\s+Lernkarte:\s*(.*)$/m); if(!nm) return null;
+  let j=x.lastIndexOf("\n## Teil 2"), k=x.lastIndexOf("\n## Teil 3"); if(j<0) j=x.length; if(k<j) k=x.length;
+  const t1=x.slice(0,j), t2=x.slice(j,k), t3=x.slice(k);
+  const i=t1.indexOf("**Systemprompt:**"), head=i<0?t1:t1.slice(0,i);
+  const d={name:nm[1].trim(),zweck:feld(head,"Einsatzzweck"),beschr:feld(head,"Beschreibung"),sys:feld(head,"KI-System"),link:feld(head,"Link"),
+    prompt:i<0?"":t1.slice(i+17).trim(),wer:feld(t3,"Ausgefüllt von"),stand:feld(t3,"Stand"),themen:[]};
+  t2.split(/\n### /).slice(1).forEach(b=>{
+    const tm=b.match(/^Thema \d+:[ \t]*(.*)/);
+    d.themen.push({thema:tm?tm[1].trim():"",am:feld(b,"Am Assistenten"),hg:feld(b,"Hintergrund"),lg:feld(b,"Im Lehrgang"),
+      ampeln:feld(b,"Ampel").split("\n").map(l=>{const m=l.trim().match(/^-\s*(Rot|Gelb|Grün):\s*(.+)/);return m?{farbe:FARBE[m[1]],text:m[2].trim()}:null}).filter(Boolean)});
+  });
+  return d;
+}
+
+const AMPN={rot:"Rot",gelb:"Gelb",gruen:"Grün"};
+const ausForm = d => ({title:d.name, zweck:d.zweck, beschreibung:d.beschr, system:d.sys, link:d.link, von:d.wer, stand:d.stand, prompt:d.prompt, eigen:true,
+  themen:(d.themen||[]).map(t => ({thema:t.thema, assistent:t.am, hintergrund:t.hg, lehrgang:t.lg, ampel:(t.ampeln||[]).map(a => ({farbe:AMPN[a.farbe]||"Rot", text:a.text}))}))});
+const zuForm = k => ({name:k.title, zweck:k.zweck||"", beschr:k.beschreibung||"", sys:k.system||"", link:k.link||"", wer:k.von||"", stand:k.stand||"", prompt:k.prompt||"",
+  themen:(k.themen||[]).map(t => ({thema:t.thema||"", am:t.assistent||"", hg:t.hintergrund||"", lg:t.lehrgang||"", ampeln:(t.ampel||[]).filter(a => a.text).map(a => ({farbe:FARBE[a.farbe], text:a.text}))}))});
+function toMd(d){
+  let m="# Lernkarte: "+d.name+"\n\n## Teil 1: Der Assistent\n\n**Einsatzzweck:** "+d.zweck+"\n\n**Beschreibung:** "+d.beschr+"\n\n**KI-System:** "+d.sys+"\n\n**Link:** "+d.link+"\n\n**Systemprompt:**\n\n"+d.prompt+"\n\n## Teil 2: Themen für den Lehrgang\n";
+  d.themen.forEach((t,i)=>{m+="\n### Thema "+(i+1)+": "+t.thema+"\n\n**Am Assistenten:** "+t.am+"\n\n**Hintergrund:** "+t.hg+"\n\n**Ampel:**\n\n"+(t.ampeln.map(a=>"- "+AMPN[a.farbe]+": "+a.text).join("\n")||"- ")+"\n\n**Im Lehrgang:** "+t.lg+"\n"});
+  return m+"\n## Teil 3: Stand\n\n**Ausgefüllt von:** "+d.wer+"\n\n**Stand:** "+d.stand+"\n";
+}
+let EIGENE = [];
+try { EIGENE = JSON.parse(localStorage.getItem("lernkarten-eigene")) || []; } catch(e) {}
+const sichern = () => { try { localStorage.setItem("lernkarten-eigene", JSON.stringify(EIGENE)); } catch(e) {} };
+const alle = () => KARTEN.concat(EIGENE.map(ausForm));
+let aktiv = Math.max(0, KARTEN.findIndex(k => !k.leer)), seite = "vorn";
+try { const z = localStorage.getItem("lernkarten-zeige"); if (z) { localStorage.removeItem("lernkarten-zeige"); const n = EIGENE.findIndex(c => c.name === z); if (n >= 0) aktiv = KARTEN.length + n; } } catch(e) {}
+
+const BLANKOTHEMA = {ampel:[{farbe:"Rot"},{farbe:"Gelb"},{farbe:"Grün"}]};
 function ampel(a){
   return '<div class="ampel">' + a.map(e => '<div class="a-zeile ' + ART[e.farbe][0] + (e.text ? "" : " leer") + '"><div class="licht" aria-hidden="true">' + ART[e.farbe][1] + '</div><div><strong>' + esc(e.farbe) + '</strong><span class="a-text">' + (e.text ? esc(e.text) : "Wird von der Redaktion ergänzt.") + "</span></div></div>").join("") + "</div>";
 }
@@ -234,34 +282,62 @@ function fuss(k, s){
 function thema(t, i){
   return '<div class="thema"><h4>Thema ' + (i + 1) + (t.thema ? ": " + esc(t.thema) : "") + '</h4><div class="zwei"><div style="display:grid;gap:12px;align-content:start">' +
     block("Am Assistenten", t.assistent ? absatz(t.assistent) : LEER) + block("Hintergrund", t.hintergrund ? absatz(t.hintergrund) : LEER) + '</div><div style="display:grid;gap:12px;align-content:start">' +
-    block("Ampel", ampel(t.ampel)) + block("Im Lehrgang", t.lehrgang ? absatz(t.lehrgang) : LEER, "pruef") + "</div></div></div>";
+    block("Ampel", ampel(t.ampel.length ? t.ampel : BLANKOTHEMA.ampel)) + block("Im Lehrgang", t.lehrgang ? absatz(t.lehrgang) : LEER, "pruef") + "</div></div></div>";
 }
-const BLANKOTHEMA = {ampel:[{farbe:"Rot"},{farbe:"Gelb"},{farbe:"Grün"}]};
+
 function vorn(k){
-  const body = block("Einsatzzweck", k.zweck ? absatz(k.zweck) : LEER) + block("Beschreibung", k.beschreibung ? absatz(k.beschreibung) : LEER) + (k.leer ? [BLANKOTHEMA] : k.themen).map(thema).join("");
+  const body = block("Einsatzzweck", k.zweck ? absatz(k.zweck) : LEER) + block("Beschreibung", k.beschreibung ? absatz(k.beschreibung) : LEER) + (k.leer || !k.themen.length ? [BLANKOTHEMA] : k.themen).map(thema).join("");
   return '<article class="karte">' + kopf(k) + '<div class="k-body">' + body + "</div>" + fuss(k, "Vorderseite") + "</article>";
 }
 function hinten(k){
   let body;
   if (k.leer) body = block("Assistent", LEER) + block("Systemprompt", LEER);
-  else body = block("Assistent", (k.system ? '<p>KI-System: ' + esc(k.system) + '</p>' : "") + (k.link ? '<div class="linkzeile nurschirm"><a class="btn" href="' + esc(k.link) + '" target="_blank" rel="noopener">Assistent in ' + esc(k.system) + ' öffnen</a></div><p style="font-size:13px;word-break:break-all">' + esc(k.link) + "</p>" : (k.system ? "" : LEER))) +
-    (k.prompt ? '<div class="block prompt"><div class="leiste"><h4>Systemprompt · ' + k.prompt.length.toLocaleString("de-DE") + ' Zeichen</h4><div class="linkzeile"><button class="btn" data-copy>Systemprompt kopieren</button><a class="btn hell" href="' + esc(k.promptdatei) + '" download>Als Markdown-Datei laden</a></div></div>' +
+  else body = block("Assistent", (k.system ? '<p>KI-System: ' + esc(k.system) + '</p>' : "") + (k.link ? '<div class="linkzeile nurschirm"><a class="btn" href="' + esc(/^https?:\/\//.test(k.link) ? k.link : "#") + '" target="_blank" rel="noopener">Assistent in ' + esc(k.system) + ' öffnen</a></div><p style="font-size:13px;word-break:break-all">' + esc(k.link) + "</p>" : (k.system ? "" : LEER))) +
+    (k.prompt ? '<div class="block prompt"><div class="leiste"><h4>Systemprompt · ' + k.prompt.length.toLocaleString("de-DE") + ' Zeichen</h4><div class="linkzeile"><button class="btn" data-copy>Systemprompt kopieren</button>' + (k.promptdatei ? '<a class="btn hell" href="' + esc(k.promptdatei) + '" download>Als Markdown-Datei laden</a>' : "") + '</div></div>' +
     '<details class="wortlaut"><summary>Wortlaut ausklappen</summary><pre tabindex="0">' + esc(k.prompt) + "</pre></details></div>"
     : block("Systemprompt", '<p class="leerfeld">Der Wortlaut wird hier noch ergänzt. Bis dahin liegt er als Datei an der Karte des Assistenten auf der TaskCard der Redaktion.</p>'));
   return '<article class="karte">' + kopf(k) + '<div class="k-body">' + body + "</div>" + fuss(k, "Rückseite") + "</article>";
 }
 function zeichne(){
-  const k = KARTEN[aktiv];
-  document.getElementById("nav").innerHTML = "<h4>ASSISTENTEN</h4>" + KARTEN.map((c, n) => '<div class="gruppe"><button data-n="' + n + '" aria-current="' + (n === aktiv) + '">' + esc(c.title) + (c.leer ? '<span class="status">Karte in Arbeit</span>' : "") + "</button></div>").join("");
+  const A = alle(); if (aktiv >= A.length) aktiv = 0;
+  const k = A[aktiv];
+  const knopf = (c, n) => '<div class="gruppe"><button data-n="' + n + '" aria-current="' + (n === aktiv) + '">' + esc(c.title || "Ohne Namen") + (c.leer ? '<span class="status">Karte in Arbeit</span>' : "") + "</button></div>";
+  document.getElementById("nav").innerHTML = "<h4>ASSISTENTEN</h4>" + KARTEN.map(knopf).join("") +
+    '<h4 class="eigen-kopf">EIGENE KARTEN</h4><p class="hinw">Nur in diesem Browser sichtbar.</p>' + EIGENE.map((d, n) => knopf(ausForm(d), KARTEN.length + n)).join("") +
+    '<div class="gruppe"><button class="btn" id="b-laden">Lernkarte laden</button></div>';
+  document.getElementById("eigenhinweis").hidden = !k.eigen;
+  document.getElementById("b-datei").hidden = !k.eigen;
+  document.getElementById("b-weg").hidden = !k.eigen;
+  document.getElementById("b-bearb").textContent = k.leer ? "Karte ausfüllen" : "Karte bearbeiten";
   document.getElementById("karte").innerHTML = seite === "vorn" ? vorn(k) : hinten(k);
   document.getElementById("druck").innerHTML = vorn(k) + hinten(k);
   document.getElementById("b-vorn").setAttribute("aria-pressed", seite === "vorn");
   document.getElementById("b-hinten").setAttribute("aria-pressed", seite === "hinten");
 }
-document.getElementById("nav").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (b) { aktiv = +b.dataset.n; seite = "vorn"; zeichne(); } });
+document.getElementById("nav").addEventListener("click", e => { if (e.target.closest("#b-laden")) { document.getElementById("datei").click(); return; } const b = e.target.closest("button[data-n]"); if (b) { aktiv = +b.dataset.n; seite = "vorn"; zeichne(); } });
 document.getElementById("b-vorn").onclick = () => { seite = "vorn"; zeichne(); };
 document.getElementById("b-hinten").onclick = () => { seite = "hinten"; zeichne(); };
 document.getElementById("b-druck").onclick = () => window.print();
+document.getElementById("datei").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { const d = fromMd(String(r.result));
+    if (!d) { window.alert("Diese Datei ist keine Lernkarte aus dem Formular."); return; }
+    const n = EIGENE.findIndex(c => c.name === d.name); if (n >= 0) EIGENE[n] = d; else EIGENE.push(d);
+    sichern(); aktiv = KARTEN.length + (n >= 0 ? n : EIGENE.length - 1); seite = "vorn"; zeichne(); };
+  r.readAsText(f); e.target.value = "";
+};
+document.getElementById("b-bearb").onclick = () => {
+  const k = alle()[aktiv], d = k.eigen ? EIGENE[aktiv - KARTEN.length] : zuForm(k);
+  try { localStorage.setItem("lernkarte-formular", JSON.stringify(d)); } catch(e) {}
+  location.href = "../lernkarten-formular/";
+};
+document.getElementById("b-datei").onclick = () => {
+  const d = EIGENE[aktiv - KARTEN.length]; if (!d) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toMd(d)], {type:"text/markdown"}));
+  a.download = "Lernkarte_" + d.name.replace(/[^\wäöüÄÖÜß-]+/g, "_") + ".md"; document.body.appendChild(a); a.click(); a.remove();
+};
+document.getElementById("b-weg").onclick = () => { EIGENE.splice(aktiv - KARTEN.length, 1); sichern(); aktiv = Math.max(0, KARTEN.findIndex(k => !k.leer)); zeichne(); };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
   const t = b.closest(".prompt").querySelector("pre").textContent;

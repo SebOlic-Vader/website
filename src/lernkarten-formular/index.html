@@ -49,6 +49,13 @@ button.link{border:0;background:none;color:var(--mut);padding:4px;text-decoratio
 
 <form id="f">
 <section>
+<h2>Vorhandene Lernkarte weiterbearbeiten</h2>
+<p class="hint">Sie haben schon eine Datei „Lernkarte_….md“? Laden Sie sie hier, ändern Sie die Felder und speichern Sie die Datei neu. Die Datei bleibt in Ihrem Browser und wird nicht hochgeladen.</p>
+<input type="file" id="datei" accept=".md,.txt,text/markdown,text/plain" hidden>
+<button type="button" id="laden">Lernkarte laden</button> <button type="button" id="leeren" class="link">Formular leeren</button><span id="ladeMsg" role="status"></span>
+</section>
+
+<section>
 <h2>Teil 1: Der Assistent</h2>
 <p class="hint">Diese Angaben stehen auf der TaskCard. Bitte prüfen Sie, ob sie stimmen.</p>
 <label for="name">Name des Assistenten<small>Wie auf der TaskCard. Bei einem neuen Assistenten tragen Sie den Namen frei ein.</small></label>
@@ -56,11 +63,12 @@ button.link{border:0;background:none;color:var(--mut);padding:4px;text-decoratio
 <datalist id="namen">
 <option value="Adressatenorientierung bei Elternkommunikation">
 <option value="Öffentlichkeitsarbeit">
-<option value="2 Adressatenbezug und Verständlichkeit (Katrin)">
-<option value="6 herausfordernde Gesprächssituationen (Katrin Nathali)">
+<option value="Adressatenbezug und Verständlichkeit">
+<option value="Herausfordernde Gesprächssituationen">
 <option value="ASV-Buddy">
 <option value="ASV Buddy GS/MS vorzugsweise">
 <option value="Datenschutz-Buddy">
+<option value="Umfragen-Buddy">
 </datalist>
 <label for="zweck">Einsatzzweck<small>Welche Aufgabe der Schulleitung oder Schulverwaltung unterstützt der Assistent?</small></label>
 <textarea id="zweck"></textarea>
@@ -90,7 +98,7 @@ button.link{border:0;background:none;color:var(--mut);padding:4px;text-decoratio
 </div>
 </section>
 
-<button type="submit" class="primary">Datei speichern</button><span id="msg" role="status"></span>
+<button type="submit" class="primary">Datei speichern</button> <button type="button" id="ansehen">Als Lernkarte ansehen</button><span id="msg" role="status"></span>
 <div id="outWrap" hidden><label for="out">Inhalt der Datei<small>Falls der Download nicht startet, können Sie den Text hier kopieren.</small></label><textarea id="out" readonly style="min-height:220px;font-family:ui-monospace,monospace;font-size:.85rem"></textarea></div>
 </form>
 </main>
@@ -175,9 +183,53 @@ $("f").addEventListener("submit",e=>{
   if(!d.name.trim()){$("msg").textContent="Bitte tragen Sie den Namen des Assistenten ein.";$("name").focus();return}
   const md=toMd(d);$("out").value=md;$("outWrap").hidden=false;
   try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));a.download="Lernkarte_"+d.name.replace(/[^\wäöüÄÖÜß-]+/g,"_")+".md";document.body.appendChild(a);a.click();a.remove()}catch(err){}
-  $("msg").textContent="Datei erzeugt. Bitte hängen Sie sie auf der TaskCard an die Karte des Assistenten.";
+  $("msg").textContent="Datei erzeugt. Bitte hängen Sie sie auf der TaskCard an die Karte des Assistenten. Eine ältere Fassung dort ersetzen Sie durch die neue Datei.";
 });
+
+const FARBE={Rot:"rot",Gelb:"gelb","Grün":"gruen"};
+function fromMd(x){
+  x=x.replace(/\r\n?/g,"\n");
+  const NX="Einsatzzweck|Beschreibung|KI-System|Link|Systemprompt|Am Assistenten|Hintergrund|Ampel|Im Lehrgang|Ausgefüllt von|Stand";
+  const feld=(t,n)=>{const m=t.match(new RegExp("\\*\\*"+n+":\\*\\*([\\s\\S]*?)(?=\\n\\*\\*(?:"+NX+"):\\*\\*|$)"));return m?m[1].trim():""};
+  const nm=x.match(/^#\s+Lernkarte:\s*(.*)$/m); if(!nm) return null;
+  let j=x.lastIndexOf("\n## Teil 2"), k=x.lastIndexOf("\n## Teil 3"); if(j<0) j=x.length; if(k<j) k=x.length;
+  const t1=x.slice(0,j), t2=x.slice(j,k), t3=x.slice(k);
+  const i=t1.indexOf("**Systemprompt:**"), head=i<0?t1:t1.slice(0,i);
+  const d={name:nm[1].trim(),zweck:feld(head,"Einsatzzweck"),beschr:feld(head,"Beschreibung"),sys:feld(head,"KI-System"),link:feld(head,"Link"),
+    prompt:i<0?"":t1.slice(i+17).trim(),wer:feld(t3,"Ausgefüllt von"),stand:feld(t3,"Stand"),themen:[]};
+  t2.split(/\n### /).slice(1).forEach(b=>{
+    const tm=b.match(/^Thema \d+:[ \t]*(.*)/);
+    d.themen.push({thema:tm?tm[1].trim():"",am:feld(b,"Am Assistenten"),hg:feld(b,"Hintergrund"),lg:feld(b,"Im Lehrgang"),
+      ampeln:feld(b,"Ampel").split("\n").map(l=>{const m=l.trim().match(/^-\s*(Rot|Gelb|Grün):\s*(.+)/);return m?{farbe:FARBE[m[1]],text:m[2].trim()}:null}).filter(Boolean)});
+  });
+  return d;
+}
+
+function fill(d){
+  ["name","prompt","zweck","beschr","sys","link","wer","stand"].forEach(k=>$(k).value=d[k]||"");
+  if(d.sys&&$("sys").value!==d.sys){const o=document.createElement("option");o.textContent=d.sys;$("sys").appendChild(o);$("sys").value=d.sys}
+  topics.innerHTML="";(d.themen||[]).forEach(addTopic);if(!topics.children.length)addTopic();save();
+}
+$("laden").onclick=()=>$("datei").click();
+$("datei").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{const d=fromMd(String(r.result));
+    if(!d){$("ladeMsg").textContent=" Diese Datei ist keine Lernkarte aus diesem Formular.";return}
+    fill(d);$("ladeMsg").textContent=" „"+d.name+"“ geladen. Sie können jetzt weiterarbeiten.";};
+  r.readAsText(f);e.target.value="";
+};
+$("leeren").onclick=()=>{fill({});$("ladeMsg").textContent=" Formular geleert.";};
+$("ansehen").onclick=()=>{
+  save();const d=collect();
+  if(!d.name.trim()){$("msg").textContent="Bitte tragen Sie den Namen des Assistenten ein.";$("name").focus();return}
+  let a=[];try{a=JSON.parse(localStorage.getItem("lernkarten-eigene"))||[]}catch(e){}
+  const n=a.findIndex(c=>c.name===d.name); if(n>=0)a[n]=d; else a.push(d);
+  try{localStorage.setItem("lernkarten-eigene",JSON.stringify(a));localStorage.setItem("lernkarten-zeige",d.name)}catch(e){}
+  location.href="../lernkarten-entwurf/";
+};
 load();
+if($("sys").value===""){try{const d=JSON.parse(localStorage.getItem("lernkarte-formular"));if(d&&d.sys)fill(d)}catch(e){}}
 </script>
 </body>
 </html>
