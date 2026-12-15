@@ -225,7 +225,7 @@ a.btn{text-decoration:none;display:inline-block}
 </header>
 <main>
   <div class="intro">
-    <ol class="schritte"><li>Assistent wählen</li><li>Vorderseite lesen: Einsatzzweck, Themen, Ampel</li><li>Rückseite: Assistent öffnen oder Systemprompt kopieren</li><li>Redaktion: Karte bearbeiten oder laden und als Datei speichern</li></ol>
+    <ol class="schritte"><li>Assistent wählen</li><li>Vorderseite lesen: Einsatzzweck, Themen, Ampel</li><li>Rückseite: Assistent öffnen oder Systemprompt kopieren</li><li>Redaktion: Karte bearbeiten oder laden und für alle speichern</li></ol>
   </div>
   <div class="deck">
     <nav class="nav" id="nav" aria-label="Kartenübersicht"></nav>
@@ -240,13 +240,13 @@ a.btn{text-decoration:none;display:inline-block}
           <button class="btn" id="b-fertig" hidden>Änderungen speichern</button>
           <button class="btn hell" id="b-abbr" hidden>Abbrechen</button>
           <button class="btn hell" id="b-bearb">Karte bearbeiten</button>
-          <button class="btn hell" id="b-datei" hidden>Als Datei speichern</button>
+          <button class="btn hell" id="b-datei" hidden>Als Datei für die TaskCard</button>
           <button class="btn hell" id="b-weg" hidden>Entfernen</button>
           <button class="btn hell" id="b-druck">Karte drucken</button>
         </div>
       </div>
       <div id="modushinweis" class="modus" hidden>Bearbeitungsmodus: Ändern Sie die Texte direkt in der Karte. Tragen Sie oben den Redaktionscode ein. „Änderungen speichern“ macht die Karte dann für alle sichtbar. <strong id="speichermsg"></strong></div>
-      <div id="eigenhinweis" class="eigenhinweis" hidden>Diese Karte liegt nur in Ihrem Browser. Für alle sichtbar wird sie, wenn Sie „Karte bearbeiten“ wählen und mit dem Redaktionscode speichern.</div>
+      <div id="eigenhinweis" class="eigenhinweis" hidden>Diese Karte liegt nur in Ihrem Browser. Für alle sichtbar wird sie, wenn Sie „Karte bearbeiten“ wählen und mit dem Redaktionscode speichern. „Entfernen“ löscht nur diese Kopie im Browser.</div>
       <input type="file" id="datei" accept=".md,.txt,text/markdown,text/plain" hidden>
       <div id="karte"></div>
       <div id="druck"></div>
@@ -349,10 +349,10 @@ function zeichne(){
   const k = A[aktiv];
   const knopf = (c, n) => '<div class="gruppe"><button' + (bereich(c) ? ' class="b-' + bereich(c).id + '"' : "") + ' data-n="' + n + '" aria-current="' + (n === aktiv) + '">' + esc(c.title || "Ohne Namen") + (c.leer ? '<span class="status">Karte in Arbeit</span>' : "") + "</button></div>";
   document.getElementById("nav").innerHTML = "<h4>ASSISTENTEN</h4>" + BEREICHE.concat([null]).map(b => { const g = KARTEN.map((c, n) => bereich(c) === b ? knopf(c, n) : "").join(""); return g ? '<h5 class="bereich-kopf' + (b ? " b-" + b.id : "") + '"><span class="punkt" aria-hidden="true"></span>' + (b ? esc(b.name) : "Weitere") + "</h5>" + g : ""; }).join("") +
-    '<h4 class="eigen-kopf">EIGENE KARTEN</h4><p class="hinw">Nur in diesem Browser sichtbar.</p>' + EIGENE.map((d, n) => knopf(ausForm(d), KARTEN.length + n)).join("") +
-    '<div class="gruppe"><button class="btn" id="b-laden">Lernkarte laden</button></div>';
+    (EIGENE.length ? '<h4 class="eigen-kopf">NOCH NICHT FÜR ALLE GESPEICHERT</h4><p class="hinw">Diese Karten liegen erst in Ihrem Browser. Karte öffnen, „Karte bearbeiten“ wählen und mit dem Redaktionscode speichern.</p>' + EIGENE.map((d, n) => knopf(ausForm(d), KARTEN.length + n)).join("") : "") +
+    '<div class="gruppe eigen-kopf"><button class="btn" id="b-laden">Lernkarte laden</button></div><p class="hinw">Markdown-Datei aus dem Formular laden, prüfen und mit dem Redaktionscode für alle speichern.</p>';
   document.getElementById("eigenhinweis").hidden = !k.eigen;
-  document.getElementById("b-datei").hidden = !k.eigen;
+  document.getElementById("b-datei").hidden = !!k.leer;
   document.getElementById("b-weg").hidden = !k.eigen;
   document.getElementById("b-bearb").textContent = k.leer ? "Karte ausfüllen" : "Karte bearbeiten";
   const S = id => document.getElementById(id);
@@ -373,8 +373,11 @@ document.getElementById("datei").onchange = e => {
   const r = new FileReader();
   r.onload = () => { const d = fromMd(String(r.result));
     if (!d) { window.alert("Diese Datei ist keine Lernkarte aus dem Formular."); return; }
-    const n = EIGENE.findIndex(c => c.name === d.name); if (n >= 0) EIGENE[n] = d; else EIGENE.push(d);
-    sichern(); aktiv = KARTEN.length + (n >= 0 ? n : EIGENE.length - 1); seite = "vorn"; zeichne(); };
+    Eziel = EIGENE.findIndex(c => c.name === d.name); E = d;
+    if (!E.themen.length) E.themen.push({thema:"", am:"", hg:"", lg:"", ampeln:[]});
+    E.themen.forEach(t => { if (!t.ampeln.length) t.ampeln.push({farbe:"rot", text:""}); });
+    const z = KARTEN.findIndex(c => c.title === d.name); if (z >= 0) aktiv = z;
+    zeichne(); document.getElementById("speichermsg").textContent = "Die geladene Karte ist noch nicht gespeichert."; window.scrollTo({top: document.getElementById("modushinweis").offsetTop - 80}); };
   r.readAsText(f); e.target.value = "";
 };
 let E = null, Eziel = -1;
@@ -438,11 +441,11 @@ document.getElementById("b-fertig").onclick = () => {
     try { localStorage.setItem("lernkarten-code", code); } catch(e) {}
     if (Eziel >= 0) { EIGENE.splice(Eziel, 1); sichern(); }
     aktiv = teile(K); E = null; seite = "vorn"; msg.textContent = ""; zeichne();
-  }).catch(() => { knopf.disabled = false; lokal(); msg.textContent = "Der Speicher ist nicht erreichbar. Die Karte liegt vorerst nur in diesem Browser unter „Eigene Karten“."; });
+  }).catch(() => { knopf.disabled = false; lokal(); msg.textContent = "Der Speicher ist nicht erreichbar. Die Karte liegt vorerst nur in diesem Browser unter „Noch nicht für alle gespeichert“. Bitte später noch einmal speichern."; });
 };
 try { document.getElementById("code").value = localStorage.getItem("lernkarten-code") || ""; } catch(e) {}
 document.getElementById("b-datei").onclick = () => {
-  const d = EIGENE[aktiv - KARTEN.length]; if (!d) return;
+  const k = alle()[aktiv]; const d = k.eigen ? EIGENE[aktiv - KARTEN.length] : zuForm(k); if (!d || k.leer) return;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toMd(d)], {type:"text/markdown"}));
   a.download = "Lernkarte_" + d.name.replace(/[^\wäöüÄÖÜß-]+/g, "_") + ".md"; document.body.appendChild(a); a.click(); a.remove();
 };
