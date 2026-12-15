@@ -256,9 +256,9 @@ a.btn{text-decoration:none;display:inline-block}
   <section class="legende nurschirm" aria-labelledby="leg-h">
     <div><h2 id="leg-h">So lesen Sie die Ampel</h2><p>Die Ampel unterstützt Sie dabei, den Einsatz von KI-Systemen im jeweiligen Anwendungsszenario einzuschätzen.</p></div>
     <ul>
-      <li class="a-r"><span class="licht" aria-hidden="true">✕</span><span><strong>Nicht geeignet:</strong> Setzen Sie KI-Systeme für diesen Anwendungsfall nicht ein.</span></li>
-      <li class="a-y"><span class="licht" aria-hidden="true">!</span><span><strong>Bedingt geeignet:</strong> Prüfen Sie vor dem Einsatz die jeweiligen Voraussetzungen und Rahmenbedingungen.</span></li>
-      <li class="a-g"><span class="licht" aria-hidden="true">✓</span><span><strong>Geeignet:</strong> Nutzen Sie KI-Systeme unter Beachtung der geltenden Rahmenbedingungen für diesen Anwendungsfall.</span></li>
+      <li class="a-r"><span class="licht" aria-hidden="true">✕</span><span><strong>Nicht eingeben:</strong> Setzen Sie KI-Systeme für diesen Anwendungsfall nicht ein.</span></li>
+      <li class="a-y"><span class="licht" aria-hidden="true">!</span><span><strong>Nur mit Prüfung:</strong> Prüfen Sie vor dem Einsatz die jeweiligen Voraussetzungen und Rahmenbedingungen.</span></li>
+      <li class="a-g"><span class="licht" aria-hidden="true">✓</span><span><strong>Unbedenklich:</strong> Nutzen Sie KI-Systeme unter Beachtung der geltenden Rahmenbedingungen für diesen Anwendungsfall.</span></li>
     </ul>
   </section>
   <div class="deck">
@@ -293,7 +293,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const block = (titel, inhalt, cls) => '<div class="block ' + (cls||"") + '"><h4>' + titel + "</h4>" + inhalt + "</div>";
 const absatz = s => s.split(/\n+/).filter(x => x.trim()).map(x => "<p>" + esc(x.trim()) + "</p>").join("");
 const LEER = '<p class="leerfeld">Wird von der Redaktion ergänzt.</p>';
-const ART = {Rot:["a-r","✕","Nicht geeignet"], Gelb:["a-y","!","Bedingt geeignet"], "Grün":["a-g","✓","Geeignet"]};
+const ART = {Rot:["a-r","✕","Nicht eingeben"], Gelb:["a-y","!","Nur mit Prüfung"], "Grün":["a-g","✓","Unbedenklich"]};
 
 const FARBE={Rot:"rot",Gelb:"gelb","Grün":"gruen"};
 function fromMd(x){
@@ -329,7 +329,7 @@ try { EIGENE = JSON.parse(localStorage.getItem("lernkarten-eigene")) || []; } ca
 const sichern = () => { try { localStorage.setItem("lernkarten-eigene", JSON.stringify(EIGENE)); } catch(e) {} };
 const alle = () => KARTEN.concat(EIGENE.map(ausForm));
 const API = "https://website-three-rho-55.vercel.app/api/karten";
-// Anpassung 15.12.2026 (Sebastian): Datenschutz weniger prominent, „Nicht geeignet“ nur bei größeren Verletzungen.
+// Anpassung 15.12.2026 (Sebastian): Datenschutz weniger prominent, „Nicht eingeben“ nur bei größeren Verletzungen.
 // Greift nur, solange der Wortlaut der Redaktion unverändert ist.
 function anpassen(d){
   d = JSON.parse(JSON.stringify(d));
@@ -379,7 +379,7 @@ function fuss(k, s){
 const zeigLeer = t => RED || t === BLANKOTHEMA;
 function thema(t, i){
   return '<div class="thema"><h4>Thema ' + (i + 1) + (t.thema ? ": " + esc(t.thema) : "") + "</h4>" + ampel(t.ampel.length ? t.ampel : BLANKOTHEMA.ampel) +
-    '<div class="zwei">' + (t.assistent || zeigLeer(t) ? block("Am Assistenten", t.assistent ? absatz(t.assistent) : LEER) : "") + (t.hintergrund || zeigLeer(t) ? block("Hintergrund", t.hintergrund ? absatz(t.hintergrund) : LEER) : "") + "</div>" +
+    '<div class="zwei">' + (t.assistent || zeigLeer(t) ? block("So zeigt es sich im Einsatz", t.assistent ? absatz(t.assistent) : LEER) : "") + (t.hintergrund || zeigLeer(t) ? block("Hintergrund", t.hintergrund ? absatz(t.hintergrund) : LEER) : "") + "</div>" +
     (RED ? block("Hinweis für die Lehrgangsleitung", t.lehrgang ? absatz(t.lehrgang) : LEER, "pruef nur-leitung") : "") + "</div>";
 }
 
@@ -441,9 +441,9 @@ const ta = (pfad, wert, ph) => '<textarea data-p="' + pfad + '" rows="1" placeho
 function editor(d){
   const sys = SYSTEME.concat(d.sys && !SYSTEME.includes(d.sys) ? [d.sys] : []);
   const themen = d.themen.map((t, i) => '<div class="thema"><div class="thkopf"><span>Thema ' + (i + 1) + ':</span><input type="text" data-p="themen.' + i + '.thema" value="' + esc(t.thema || "") + '" placeholder="Stichwort, zum Beispiel Datenschutz"><button class="klein" data-akt="thema-weg" data-i="' + i + '">Thema entfernen</button></div>' +
-    '<div class="zwei"><div style="display:grid;gap:12px;align-content:start">' + block("Am Assistenten", ta("themen." + i + ".am", t.am, "Woran zeigt sich das Thema bei diesem Assistenten?")) + block("Hintergrund", ta("themen." + i + ".hg", t.hg, "Was muss eine Schulleitung dazu wissen?")) +
+    '<div class="zwei"><div style="display:grid;gap:12px;align-content:start">' + block("So zeigt es sich im Einsatz", ta("themen." + i + ".am", t.am, "Woran zeigt sich das Thema bei diesem Assistenten?")) + block("Hintergrund", ta("themen." + i + ".hg", t.hg, "Was muss eine Schulleitung dazu wissen?")) +
     '</div><div style="display:grid;gap:12px;align-content:start">' + block("Ampel", '<div class="ampel">' + t.ampeln.map((a, n) => '<div class="a-zeile ' + ART[AMPN[a.farbe]][0] + '"><div class="a-kopf"><select data-p="themen.' + i + ".ampeln." + n + '.farbe" data-farbe aria-label="Farbe">' +
-      [["rot","Rot: Nicht geeignet"],["gelb","Gelb: Bedingt geeignet"],["gruen","Grün: Geeignet"]].map(o => '<option value="' + o[0] + '"' + (o[0] === a.farbe ? " selected" : "") + ">" + o[1] + "</option>").join("") + '</select><button class="klein" data-akt="ampel-weg" data-i="' + i + '" data-n="' + n + '">Entfernen</button></div>' +
+      [["rot","Rot: Nicht eingeben"],["gelb","Gelb: Nur mit Prüfung"],["gruen","Grün: Unbedenklich"]].map(o => '<option value="' + o[0] + '"' + (o[0] === a.farbe ? " selected" : "") + ">" + o[1] + "</option>").join("") + '</select><button class="klein" data-akt="ampel-weg" data-i="' + i + '" data-n="' + n + '">Entfernen</button></div>' +
       ta("themen." + i + ".ampeln." + n + ".text", a.text, "Was genau?") + "</div>").join("") + '<button class="plus" data-akt="ampel-neu" data-i="' + i + '">Ampel-Eintrag hinzufügen</button></div>') +
     block("Hinweis für die Lehrgangsleitung", ta("themen." + i + ".lg", t.lg, "Womit lässt sich das Thema im Lehrgang zeigen?"), "pruef") + "</div></div></div>").join("");
   return '<article class="karte edit"><div class="k-kopf"><div class="k-titel"><input type="text" data-p="name" value="' + esc(d.name || "") + '" placeholder="Name des Assistenten" aria-label="Name des Assistenten"><div class="feld">Lernkarte für Schulleitungen</div></div></div><div class="k-body">' +
