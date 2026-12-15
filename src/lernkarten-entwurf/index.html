@@ -335,7 +335,7 @@ function fuss(k, s){
 function thema(t, i){
   return '<div class="thema"><h4>Thema ' + (i + 1) + (t.thema ? ": " + esc(t.thema) : "") + '</h4><div class="zwei"><div style="display:grid;gap:12px;align-content:start">' +
     block("Am Assistenten", t.assistent ? absatz(t.assistent) : LEER) + block("Hintergrund", t.hintergrund ? absatz(t.hintergrund) : LEER) + '</div><div style="display:grid;gap:12px;align-content:start">' +
-    block("Ampel", ampel(t.ampel.length ? t.ampel : BLANKOTHEMA.ampel)) + block("Im Lehrgang", t.lehrgang ? absatz(t.lehrgang) : LEER, "pruef") + "</div></div></div>";
+    block("Ampel", ampel(t.ampel.length ? t.ampel : BLANKOTHEMA.ampel)) + block("Impuls für den Lehrgang", t.lehrgang ? absatz(t.lehrgang) : LEER, "pruef") + "</div></div></div>";
 }
 
 function vorn(k){
@@ -400,7 +400,7 @@ function editor(d){
     '</div><div style="display:grid;gap:12px;align-content:start">' + block("Ampel", '<div class="ampel">' + t.ampeln.map((a, n) => '<div class="a-zeile ' + ART[AMPN[a.farbe]][0] + '"><div class="a-kopf"><select data-p="themen.' + i + ".ampeln." + n + '.farbe" data-farbe aria-label="Farbe">' +
       [["rot","Rot: geht gar nicht"],["gelb","Gelb: nur mit Prüfung"],["gruen","Grün: dafür geeignet"]].map(o => '<option value="' + o[0] + '"' + (o[0] === a.farbe ? " selected" : "") + ">" + o[1] + "</option>").join("") + '</select><button class="klein" data-akt="ampel-weg" data-i="' + i + '" data-n="' + n + '">Entfernen</button></div>' +
       ta("themen." + i + ".ampeln." + n + ".text", a.text, "Was genau?") + "</div>").join("") + '<button class="plus" data-akt="ampel-neu" data-i="' + i + '">Ampel-Eintrag hinzufügen</button></div>') +
-    block("Im Lehrgang", ta("themen." + i + ".lg", t.lg, "Womit lässt sich das Thema im Lehrgang zeigen?"), "pruef") + "</div></div></div>").join("");
+    block("Impuls für den Lehrgang", ta("themen." + i + ".lg", t.lg, "Womit lässt sich das Thema im Lehrgang zeigen?"), "pruef") + "</div></div></div>").join("");
   return '<article class="karte edit"><div class="k-kopf"><div class="k-titel"><input type="text" data-p="name" value="' + esc(d.name || "") + '" placeholder="Name des Assistenten" aria-label="Name des Assistenten"><div class="feld">Lernkarte für Schulleitungen</div></div></div><div class="k-body">' +
     block("Einsatzzweck", ta("zweck", d.zweck, "Welche Aufgabe unterstützt der Assistent?")) + block("Beschreibung", ta("beschr", d.beschr, "Was geben Sie ein, was fragt der Assistent, was liegt am Ende vor?")) + themen +
     '<button class="plus" data-akt="thema-neu">Thema hinzufügen</button>' +
