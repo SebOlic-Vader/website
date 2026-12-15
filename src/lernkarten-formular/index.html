@@ -109,7 +109,7 @@ button.link{border:0;background:none;color:var(--mut);padding:4px;text-decoratio
 <label>Thema<small>Ein Stichwort, zum Beispiel Datenschutz oder Grenze zum Support</small><input type="text" data-k="thema"></label>
 <label>Am Assistenten<small>Woran zeigt sich das Thema bei diesem Assistenten?</small><textarea data-k="am"></textarea></label>
 <label>Hintergrund<small>Was muss eine Schulleitung dazu wissen? Bitte kurz erklären und kein Vorwissen voraussetzen.</small><textarea data-k="hg"></textarea></label>
-<label>Ampel<small>Was geht, was geht nur mit Prüfung, was geht gar nicht? Legen Sie so viele Einträge an, wie Sie brauchen.</small></label>
+<label>Ampel<small>Wofür ist der Einsatz geeignet, bedingt geeignet oder nicht geeignet? Legen Sie so viele Einträge an, wie Sie brauchen.</small></label>
 <div class="amps"></div>
 <button type="button" class="addAmp">Ampel-Eintrag hinzufügen</button>
 <label>Im Lehrgang<small>Womit lässt sich das Thema im Lehrgang zeigen oder besprechen?</small><textarea data-k="lg"></textarea></label>
@@ -118,7 +118,7 @@ button.link{border:0;background:none;color:var(--mut);padding:4px;text-decoratio
 <template id="tplAmp">
 <div class="ampRow">
 <span class="dot"></span>
-<select aria-label="Farbe"><option value="rot">Rot: geht gar nicht</option><option value="gelb">Gelb: nur mit Prüfung</option><option value="gruen">Grün: dafür geeignet</option></select>
+<select aria-label="Farbe"><option value="rot">Rot: Nicht geeignet</option><option value="gelb">Gelb: Bedingt geeignet</option><option value="gruen">Grün: Geeignet</option></select>
 <input type="text" aria-label="Aussage" placeholder="Was genau? Zum Beispiel: echte Schülernamen eingeben">
 <button type="button" class="link delAmp" aria-label="Eintrag entfernen">Entfernen</button>
 </div>
