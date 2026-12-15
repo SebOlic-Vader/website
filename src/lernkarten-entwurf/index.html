@@ -333,6 +333,7 @@ const API = "https://website-three-rho-55.vercel.app/api/karten";
 // Greift nur, solange der Wortlaut der Redaktion unverändert ist.
 function anpassen(d){
   d = JSON.parse(JSON.stringify(d));
+  if (String(d.name).trim() === "Öffentlichkeitsarbeit") d.name = "Medientexte erstellen";
   const amp = (t, f) => t.ampeln.find(a => a.farbe === f);
   if (d.name === "Beurlaubung für Auslandsaufenthalte") d.themen.forEach(t => { const r = amp(t, "rot");
     if (r && r.text.trim() === "Eingabe echter Schülerdaten, wie z. B. Namen, Anschrift, gesundheitl. Zustand; Daten von Personen am Zielort (Ansprechpartner)") {
