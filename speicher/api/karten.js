@@ -31,12 +31,8 @@ module.exports = async (req, res) => {
     }
     if (req.method === "PUT") {
       const code = process.env.REDAKTIONSCODE;
+      if (!code || !gleich(req.headers["x-redaktionscode"] || "", code)) return res.status(401).json({ fehler: "Redaktionscode stimmt nicht." });
       const k = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
-      // Einmalige Ausnahme (15.12.2026, von Sebastian freigegeben): genau diese drei Rückläufe der Redaktion
-      // dürfen ohne Code gespeichert werden. Wird nach dem Einspielen wieder entfernt.
-      const EINMALIG = ["4a6fd0620535d95e8f193c4e144de3863e85f811ec42e5ffa5bea2d8dbcd201f", "1790dffaac5f6464925eccd2341a39610a77920e46471eb6c2f64e5fe837d4a3", "b057925e3d7cb86ce51caf4b0816979a36fd3bacba5ed07ca0edd0e353bab1fb"];
-      const frei = !!k && EINMALIG.includes(crypto.createHash("sha256").update(JSON.stringify(k)).digest("hex"));
-      if (!frei && (!code || !gleich(req.headers["x-redaktionscode"] || "", code))) return res.status(401).json({ fehler: "Redaktionscode stimmt nicht." });
       if (!k || typeof k.name !== "string" || !k.name.trim() || !Array.isArray(k.themen)) return res.status(400).json({ fehler: "Karte unvollständig." });
       k.geaendert = new Date().toISOString();
       const text = JSON.stringify(k);
