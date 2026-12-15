@@ -122,6 +122,13 @@ th{background:var(--blau);color:#fff;font-family:var(--display);font-weight:500}
 .legende .a-r .licht{background:var(--rot)} .legende .a-y .licht{background:#E0A100;color:#3a2a00} .legende .a-g .licht{background:var(--gruen)}
 .legende .a-r strong{color:var(--rot)} .legende .a-y strong{color:var(--amber)} .legende .a-g strong{color:var(--gruen)}
 @media (max-width:800px){.legende ul{grid-template-columns:1fr}}
+.thema > .ampel{gap:5px;margin:0}
+.thema > .ampel .a-zeile{grid-template-columns:22px 1fr;gap:9px;padding:6px 10px;align-items:center;font-size:15px;line-height:1.4}
+.thema > .ampel .a-zeile .licht{width:20px;height:20px;font-size:12px}
+.thema > .ampel .a-zeile strong{display:inline;font-size:15.5px;margin:0}
+.thema > .ampel .a-zeile .a-text{display:inline;font-size:15px}
+.thema > .zwei{align-items:start}
+.thema > .nur-leitung{margin:0}
 .nav .leer{font-size:13px;color:var(--grau);padding-left:9px}
 .seiten{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .seiten button{border-radius:999px;border:1.5px solid var(--blau);background:#fff;color:var(--blau);padding:6px 14px;font-family:var(--display);font-size:15px}
@@ -331,7 +338,7 @@ try { const z = localStorage.getItem("lernkarten-zeige"); if (z) { localStorage.
 
 const BLANKOTHEMA = {ampel:[{farbe:"Rot"},{farbe:"Gelb"},{farbe:"Grün"}]};
 function ampel(a){
-  return '<div class="ampel">' + a.map(e => '<div class="a-zeile ' + ART[e.farbe][0] + (e.text ? "" : " leer") + '"><div class="licht" aria-hidden="true">' + ART[e.farbe][1] + '</div><div><strong>' + ART[e.farbe][2] + '</strong><span class="a-text">' + (e.text ? esc(e.text) : "Wird von der Redaktion ergänzt.") + "</span></div></div>").join("") + "</div>";
+  return '<div class="ampel">' + a.map(e => '<div class="a-zeile ' + ART[e.farbe][0] + (e.text ? "" : " leer") + '"><div class="licht" aria-hidden="true">' + ART[e.farbe][1] + '</div><div><strong>' + ART[e.farbe][2] + ':</strong> <span class="a-text">' + (e.text ? esc(e.text) : "Wird von der Redaktion ergänzt.") + "</span></div></div>").join("") + "</div>";
 }
 const BEREICHE = [
   {id:"komm", name:"Kommunikation", karten:["Adressatenorientierung bei Elternkommunikation","Öffentlichkeitsarbeit","Adressatenbezug und Verständlichkeit"]},
@@ -350,10 +357,11 @@ function kopf(k){
 function fuss(k, s){
   return '<div class="k-fuss"><span>KI in der Schulverwaltung' + (k.von ? " · Ausgefüllt von: " + esc(k.von) : "") + "</span><span>" + s + (k.stand ? " · Stand: " + esc(k.stand) : " · in Arbeit") + "</span></div>";
 }
+const zeigLeer = t => RED || t === BLANKOTHEMA;
 function thema(t, i){
-  return '<div class="thema"><h4>Thema ' + (i + 1) + (t.thema ? ": " + esc(t.thema) : "") + '</h4><div class="zwei"><div style="display:grid;gap:12px;align-content:start">' +
-    block("Am Assistenten", t.assistent ? absatz(t.assistent) : LEER) + block("Hintergrund", t.hintergrund ? absatz(t.hintergrund) : LEER) + '</div><div style="display:grid;gap:12px;align-content:start">' +
-    block("Ampel", ampel(t.ampel.length ? t.ampel : BLANKOTHEMA.ampel)) + (RED ? block("Hinweis für die Lehrgangsleitung", t.lehrgang ? absatz(t.lehrgang) : LEER, "pruef nur-leitung") : "") + "</div></div></div>";
+  return '<div class="thema"><h4>Thema ' + (i + 1) + (t.thema ? ": " + esc(t.thema) : "") + "</h4>" + ampel(t.ampel.length ? t.ampel : BLANKOTHEMA.ampel) +
+    '<div class="zwei">' + (t.assistent || zeigLeer(t) ? block("Am Assistenten", t.assistent ? absatz(t.assistent) : LEER) : "") + (t.hintergrund || zeigLeer(t) ? block("Hintergrund", t.hintergrund ? absatz(t.hintergrund) : LEER) : "") + "</div>" +
+    (RED ? block("Hinweis für die Lehrgangsleitung", t.lehrgang ? absatz(t.lehrgang) : LEER, "pruef nur-leitung") : "") + "</div>";
 }
 
 function vorn(k){
