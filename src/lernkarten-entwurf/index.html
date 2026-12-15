@@ -103,7 +103,7 @@ th{background:var(--blau);color:#fff;font-family:var(--display);font-weight:500}
 .nav .gruppe{display:grid;gap:4px}
 .nav button{width:100%;text-align:left;background:var(--hellblau);border:1.5px solid transparent;border-radius:6px;padding:7px 9px;font-size:14.5px;color:var(--tinte)}
 .nav button[aria-current="true"]{border-color:var(--blau);background:#fff;font-weight:700}
-.b-partner{--bf:var(--blau)} .b-text{--bf:var(--magenta)} .b-trainer{--bf:#E0B800;--bt:var(--tinte)} .b-experte{--bf:var(--mittelblau)}
+.b-assistent{--bf:var(--blau)} .b-text{--bf:var(--magenta)} .b-trainer{--bf:#E0B800;--bt:var(--tinte)} .b-experte{--bf:var(--mittelblau)}
 .nav h5.bereich-kopf{font-family:var(--display);font-size:13.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--tinte);margin:6px 0 0;display:flex;align-items:center;gap:7px}
 .punkt{width:24px;height:24px;border-radius:50%;background:var(--bf,var(--grau));color:var(--bt,#fff);flex:none;display:grid;place-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .punkt svg{width:15px;height:15px}
@@ -453,7 +453,7 @@ function ampel(a){
 const svg = d => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 // Systematik nach Art des Assistenten (Redaktion, 15.12.2026). Die Zuordnung der Karten ist ein Vorschlag.
 const BEREICHE = [
-  {id:"partner", name:"Partner", tip:"Assistenten, mit denen Sie Schritt für Schritt etwas erarbeiten.", ico:svg('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.8.2 4.6 2 5 5.4"/>'),
+  {id:"assistent", name:"Assistent", tip:"Assistenten, die Sie bei einer Aufgabe der Schulverwaltung Schritt für Schritt unterstützen.", ico:svg('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
     karten:["ASV-Buddy","ASV Buddy GS/MS vorzugsweise","Umfragen-Buddy"]},
   {id:"text", name:"Texterstellung", tip:"Assistenten, die aus Ihren Angaben einen Text entwerfen.", ico:svg('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6M9 9h2"/>'),
     karten:["Texte adressatengerecht formulieren","Medientexte erstellen","Öffentlichkeitsarbeit","Adressatenbezug und Verständlichkeit","Adressatenorientierung bei Elternkommunikation","Beurlaubung für Auslandsaufenthalte"]},
