@@ -228,6 +228,7 @@ a.btn{text-decoration:none;display:inline-block}
           <button id="b-hinten" aria-pressed="false">Rückseite: Assistent und Systemprompt</button>
         </div>
         <div class="aktionen">
+          <input type="password" id="code" placeholder="Redaktionscode" aria-label="Redaktionscode" autocomplete="off" hidden style="font:inherit;padding:7px 10px;border:1.5px solid var(--blau);border-radius:6px;width:11em">
           <button class="btn" id="b-fertig" hidden>Änderungen speichern</button>
           <button class="btn hell" id="b-abbr" hidden>Abbrechen</button>
           <button class="btn hell" id="b-bearb">Karte bearbeiten</button>
@@ -236,8 +237,8 @@ a.btn{text-decoration:none;display:inline-block}
           <button class="btn hell" id="b-druck">Karte drucken</button>
         </div>
       </div>
-      <div id="modushinweis" class="modus" hidden>Bearbeitungsmodus: Ändern Sie die Texte direkt in der Karte. „Änderungen speichern“ legt die Karte in Ihrem Browser unter „Eigene Karten“ ab.</div>
-      <div id="eigenhinweis" class="eigenhinweis" hidden>Diese Karte liegt nur in Ihrem Browser. Damit die Redaktion sie sieht, wählen Sie „Als Datei speichern“ und hängen sie auf der TaskCard an die Karte des Assistenten.</div>
+      <div id="modushinweis" class="modus" hidden>Bearbeitungsmodus: Ändern Sie die Texte direkt in der Karte. Tragen Sie oben den Redaktionscode ein. „Änderungen speichern“ macht die Karte dann für alle sichtbar. <strong id="speichermsg"></strong></div>
+      <div id="eigenhinweis" class="eigenhinweis" hidden>Diese Karte liegt nur in Ihrem Browser. Für alle sichtbar wird sie, wenn Sie „Karte bearbeiten“ wählen und mit dem Redaktionscode speichern.</div>
       <input type="file" id="datei" accept=".md,.txt,text/markdown,text/plain" hidden>
       <div id="karte"></div>
       <div id="druck"></div>
@@ -285,6 +286,13 @@ let EIGENE = [];
 try { EIGENE = JSON.parse(localStorage.getItem("lernkarten-eigene")) || []; } catch(e) {}
 const sichern = () => { try { localStorage.setItem("lernkarten-eigene", JSON.stringify(EIGENE)); } catch(e) {} };
 const alle = () => KARTEN.concat(EIGENE.map(ausForm));
+const API = "https://website-three-rho-55.vercel.app/api/karten";
+function teile(d){
+  const i = KARTEN.findIndex(k => k.title === d.name), neu = Object.assign({}, i >= 0 ? KARTEN[i] : {}, ausForm(d), {eigen:false, leer:false});
+  if (i >= 0) { KARTEN[i] = neu; return i; }
+  KARTEN.push(neu); if (aktiv >= KARTEN.length - 1) aktiv++; return KARTEN.length - 1;
+}
+fetch(API, {cache:"no-store"}).then(r => r.json()).then(j => { (j.karten || []).forEach(teile); if (!E) zeichne(); }).catch(() => {});
 let aktiv = Math.max(0, KARTEN.findIndex(k => !k.leer)), seite = "vorn";
 try { const z = localStorage.getItem("lernkarten-zeige"); if (z) { localStorage.removeItem("lernkarten-zeige"); const n = EIGENE.findIndex(c => c.name === z); if (n >= 0) aktiv = KARTEN.length + n; } } catch(e) {}
 
@@ -329,7 +337,7 @@ function zeichne(){
   document.getElementById("b-weg").hidden = !k.eigen;
   document.getElementById("b-bearb").textContent = k.leer ? "Karte ausfüllen" : "Karte bearbeiten";
   const S = id => document.getElementById(id);
-  S("modushinweis").hidden = !E; S("b-fertig").hidden = !E; S("b-abbr").hidden = !E;
+  S("modushinweis").hidden = !E; S("b-fertig").hidden = !E; S("code").hidden = !E; S("b-abbr").hidden = !E;
   S("b-bearb").hidden = !!E; S("b-druck").hidden = !!E; document.querySelector(".seiten").hidden = !!E;
   if (E) { S("b-datei").hidden = true; S("b-weg").hidden = true; S("eigenhinweis").hidden = true; S("karte").innerHTML = editor(E); wachsen(); return; }
   document.getElementById("karte").innerHTML = seite === "vorn" ? vorn(k) : hinten(k);
@@ -397,12 +405,23 @@ document.getElementById("b-abbr").onclick = () => { E = null; zeichne(); };
 document.getElementById("b-fertig").onclick = () => {
   lesen();
   if (!E.name.trim()) { const f = document.querySelector('#karte [data-p="name"]'); f.focus(); f.placeholder = "Bitte den Namen des Assistenten eintragen"; return; }
-  E.themen.forEach(t => { t.ampeln = t.ampeln.filter(a => a.text.trim()); });
-  E.themen = E.themen.filter(t => t.thema.trim() || t.am.trim() || t.hg.trim() || t.lg.trim() || t.ampeln.length);
-  if (Eziel < 0) Eziel = EIGENE.findIndex(c => c.name === E.name);
-  if (Eziel >= 0) EIGENE[Eziel] = E; else { EIGENE.push(E); Eziel = EIGENE.length - 1; }
-  sichern(); aktiv = KARTEN.length + Eziel; E = null; seite = "vorn"; zeichne();
+  const K = JSON.parse(JSON.stringify(E));
+  K.themen.forEach(t => { t.ampeln = t.ampeln.filter(a => a.text.trim()); });
+  K.themen = K.themen.filter(t => t.thema.trim() || t.am.trim() || t.hg.trim() || t.lg.trim() || t.ampeln.length);
+  const msg = document.getElementById("speichermsg"), code = document.getElementById("code").value.trim(), knopf = document.getElementById("b-fertig");
+  if (!code) { msg.textContent = "Bitte den Redaktionscode eintragen."; document.getElementById("code").focus(); return; }
+  const lokal = () => { if (Eziel < 0) Eziel = EIGENE.findIndex(c => c.name === K.name); if (Eziel >= 0) EIGENE[Eziel] = K; else { EIGENE.push(K); Eziel = EIGENE.length - 1; } sichern(); };
+  knopf.disabled = true; msg.textContent = "Speichert …";
+  fetch(API, {method:"PUT", headers:{"content-type":"application/json", "x-redaktionscode":code}, body:JSON.stringify(K)}).then(r => {
+    knopf.disabled = false;
+    if (r.status === 401) { msg.textContent = "Der Redaktionscode stimmt nicht."; return; }
+    if (!r.ok) { msg.textContent = "Speichern hat nicht geklappt. Bitte noch einmal versuchen."; return; }
+    try { localStorage.setItem("lernkarten-code", code); } catch(e) {}
+    if (Eziel >= 0) { EIGENE.splice(Eziel, 1); sichern(); }
+    aktiv = teile(K); E = null; seite = "vorn"; msg.textContent = ""; zeichne();
+  }).catch(() => { knopf.disabled = false; lokal(); msg.textContent = "Der Speicher ist nicht erreichbar. Die Karte liegt vorerst nur in diesem Browser unter „Eigene Karten“."; });
 };
+try { document.getElementById("code").value = localStorage.getItem("lernkarten-code") || ""; } catch(e) {}
 document.getElementById("b-datei").onclick = () => {
   const d = EIGENE[aktiv - KARTEN.length]; if (!d) return;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toMd(d)], {type:"text/markdown"}));

@@ -8,7 +8,9 @@ const slug = s => crypto.createHash("sha256").update(String(s).trim().toLowerCas
 const gleich = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
 async function lies(pathname) {
-  const r = await get(pathname, { access: "private", useCache: false });
+  let r;
+  try { r = await get(pathname, { access: "private", useCache: false }); }
+  catch (e) { r = await get(pathname, { access: "public", useCache: false }); }
   if (!r || !r.stream) return null;
   return JSON.parse(await new Response(r.stream).text());
 }
@@ -36,8 +38,9 @@ module.exports = async (req, res) => {
       const text = JSON.stringify(k);
       if (text.length > 300000) return res.status(413).json({ fehler: "Karte zu groß." });
       const opt = { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true };
-      await put("verlauf/" + slug(k.name) + "/" + k.geaendert.replace(/[:.]/g, "-") + ".json", text, opt);
-      await put("karten/" + slug(k.name) + ".json", text, opt);
+      const schreib = async pfad => { try { await put(pfad, text, opt); } catch (e) { await put(pfad, text, Object.assign({}, opt, { access: "public" })); } };
+      await schreib("verlauf/" + slug(k.name) + "/" + k.geaendert.replace(/[:.]/g, "-") + ".json");
+      await schreib("karten/" + slug(k.name) + ".json");
       return res.status(200).json({ ok: true, geaendert: k.geaendert });
     }
     return res.status(405).json({ fehler: "Nicht erlaubt." });
