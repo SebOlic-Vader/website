@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schulprofil</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--blau:#2B418E;--gelb:#FFD100;--mittelblau:#5A6FB8;--hellblau:#EEF1F8;--tinte:#2a2d38;--grau:#636878;--linie:#cfd5e6;--papier:#fff;
+  --display:"Roboto Condensed","Arial Narrow",Arial,sans-serif;--body:Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--hellblau);color:var(--tinte);font:16px/1.5 var(--body)}
+h1,h2{font-family:var(--display);margin:0}
+.kopf{background:var(--blau);color:#fff;padding:22px 24px;border-bottom:5px solid var(--gelb)}
+.kopf .eyebrow{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--gelb);margin:0}
+.kopf h1{font-size:clamp(24px,3.4vw,34px);margin:4px 0 6px}
+.kopf p{max-width:78ch;color:#dfe5f7;margin:0 0 6px}
+main{max-width:900px;margin:0 auto;padding:24px;display:grid;gap:18px}
+.kasten{background:var(--papier);border:1px solid var(--linie);border-radius:10px;padding:16px 18px}
+.kasten h2{font-size:20px;color:var(--blau);margin-bottom:8px}
+.wichtig{border-left:6px solid var(--gelb)}
+.feld{display:grid;gap:4px;margin-top:14px}
+.feld label{font-family:var(--display);font-weight:700;font-size:16.5px;color:var(--blau)}
+.feld small{color:var(--grau);font-size:14px}
+.feld textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--linie);border-radius:6px;width:100%;min-height:44px;resize:vertical}
+.feld textarea:focus{outline:2px solid var(--mittelblau);border-color:var(--mittelblau)}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.btn{font-family:var(--display);font-size:16px;font-weight:700;border:1.5px solid var(--blau);background:var(--blau);color:#fff;border-radius:6px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.hell{background:#fff;color:var(--blau)}
+.msg{font-size:14.5px;color:var(--grau)}
+</style>
+</head>
+<body>
+<header class="kopf">
+  <p class="eyebrow">KI in der Schulverwaltung</p>
+  <h1>Schulprofil</h1>
+  <p>Dieses Profil gilt für alle Assistenten, die nach dem Schulprofil fragen. Füllen Sie die rechte Spalte aus, speichern Sie die Datei unter dem Namen „Schulprofil“ und laden Sie sie im Gespräch mit dem Assistenten hoch oder fügen Sie sie in AIS.chat als Kontextwissen zu Ihrer Kopie des Assistenten hinzu.</p>
+</header>
+<main>
+  <section class="kasten wichtig">
+    <p style="margin:0"><strong>Wichtig:</strong> Das Profil enthält keine Namen von Personen und keine Angaben zu einzelnen Schülerinnen, Schülern oder Lehrkräften.</p>
+  </section>
+
+  <section class="kasten">
+    <h2>Schulprofil hier ausfüllen</h2>
+    <p style="margin:0">Die Seite erzeugt die Word-Datei „Schulprofil“ auf Ihrem Gerät. Ihre Angaben werden nicht übertragen und nicht gespeichert.</p>
+    <form id="f" autocomplete="off"></form>
+    <div class="zeile">
+      <button class="btn" id="b-datei" type="button">Schulprofil als Word-Datei speichern</button>
+      <button class="btn hell" id="b-leer" type="button">Formular leeren</button>
+      <span class="msg" id="msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="kasten">
+    <h2>Schulprofil in Word ausfüllen</h2>
+    <div class="zeile" style="margin-top:4px">
+      <a class="btn hell" href="Schulprofil_Vorlage.docx" download="Schulprofil.docx">Word-Vorlage herunterladen</a>
+      <a class="btn hell" href="Schulprofil_Beispiel.docx" download>Beispiel herunterladen: fiktive Testschule</a>
+    </div>
+  </section>
+</main>
+<script>
+const FELDER = [
+  ["Name und Ort der Schule", "mit Kurzform, falls es eine gibt"],
+  ["Schulart und Jahrgangsstufen", "z. B. Gymnasium, Jahrgangsstufen 5 bis 13"],
+  ["Größe und Einzugsgebiet", "z. B. rund 800 Schülerinnen und Schüler, Kleinstadt mit ländlichem Umland"],
+  ["Profil und Besonderheiten", "z. B. Zweige, Ganztag, Schwerpunkte"],
+  ["Kanäle der Öffentlichkeitsarbeit", "z. B. Zeitung und Gemeindeblatt mit Namen, Homepage, Instagram"],
+  ["Sprachen in der Elternschaft", "Sprachen, in denen Informationen häufig gebraucht werden"],
+  ["Anrede und Ton", "z. B. Sie-Form, sachlich und freundlich"],
+  ["Absenderzeile", "Funktion statt Name, z. B. „Die Schulleitung“"],
+  ["Hausregeln", "Was in Texten immer gilt und was der Assistent nie tun soll"]
+];
+const WICHTIG = "Das Profil enthält keine Namen von Personen und keine Angaben zu einzelnen Schülerinnen, Schülern oder Lehrkräften.";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("f").innerHTML = FELDER.map((f, i) => '<div class="feld"><label for="x' + i + '">' + esc(f[0]) + '</label><small id="h' + i + '">' + esc(f[1]) + '</small><textarea id="x' + i + '" rows="1" aria-describedby="h' + i + '"></textarea></div>').join("");
+
+// ZIP ohne Kompression (genügt für eine DOCX-Datei)
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(dateien){
+  const enc = new TextEncoder(), teile = [], zentral = []; let pos = 0;
+  const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  for (const [name, text] of dateien) {
+    const n = enc.encode(name), d = enc.encode(text), c = crc32(d);
+    const kopf = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(d.length), u32(d.length), u16(n.length), u16(0));
+    teile.push(new Uint8Array(kopf), n, d);
+    zentral.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(d.length), u32(d.length), u16(n.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(pos))), n);
+    pos += kopf.length + n.length + d.length;
+  }
+  const zlen = zentral.reduce((a, b) => a + b.length, 0);
+  const ende = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(dateien.length), u16(dateien.length), u32(zlen), u32(pos), u16(0)));
+  return new Blob(teile.concat(zentral, [ende]), {type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+const x = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+const lauf = (t, fett, farbe) => '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' + (fett ? "<w:b/>" : "") + (farbe ? '<w:color w:val="' + farbe + '"/>' : "") + '<w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">' + x(t) + "</w:t></w:r>";
+const absatz = (inhalt, nach) => '<w:p><w:pPr><w:spacing w:after="' + (nach == null ? 120 : nach) + '"/></w:pPr>' + inhalt + "</w:p>";
+const zelle = (breite, inhalt, fuell) => '<w:tc><w:tcPr><w:tcW w:w="' + breite + '" w:type="dxa"/>' + (fuell ? '<w:shd w:val="clear" w:color="auto" w:fill="' + fuell + '"/>' : "") + "</w:tcPr>" + inhalt + "</w:tc>";
+function docx(werte){
+  const zeilen = FELDER.map((f, i) => "<w:tr>" + zelle(3000, absatz(lauf(f[0], true), 60), "EEF1F8") +
+    zelle(6060, (werte[i].trim() ? werte[i].trim().split(/\n/) : [""]).map(z => absatz(lauf(z), 60)).join("")) + "</w:tr>").join("");
+  const rand = '<w:top w:val="single" w:sz="4" w:color="CFD5E6"/><w:left w:val="single" w:sz="4" w:color="CFD5E6"/><w:bottom w:val="single" w:sz="4" w:color="CFD5E6"/><w:right w:val="single" w:sz="4" w:color="CFD5E6"/><w:insideH w:val="single" w:sz="4" w:color="CFD5E6"/><w:insideV w:val="single" w:sz="4" w:color="CFD5E6"/>';
+  const body = '<w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:b/><w:color w:val="2B418E"/><w:sz w:val="36"/></w:rPr><w:t>Schulprofil</w:t></w:r></w:p>' +
+    absatz(lauf("Wichtig: ", true) + lauf(WICHTIG), 200) +
+    '<w:tbl><w:tblPr><w:tblW w:w="9060" w:type="dxa"/><w:tblBorders>' + rand + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="6060"/></w:tblGrid>' +
+    "<w:tr>" + zelle(3000, absatz(lauf("Feld", true, "FFFFFF"), 60), "2B418E") + zelle(6060, absatz(lauf("Angabe", true, "FFFFFF"), 60), "2B418E") + "</w:tr>" + zeilen + "</w:tbl>" + absatz("", 0) +
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>';
+  return zip([
+    ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ["word/document.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + "</w:body></w:document>"]
+  ]);
+}
+const werte = () => FELDER.map((f, i) => document.getElementById("x" + i).value);
+document.getElementById("b-datei").onclick = () => {
+  const w = werte(), msg = document.getElementById("msg");
+  if (!w[0].trim()) { msg.textContent = "Bitte mindestens Name und Ort der Schule eintragen."; document.getElementById("x0").focus(); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(docx(w)); a.download = "Schulprofil.docx";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  msg.textContent = "Die Datei „Schulprofil.docx“ liegt jetzt in Ihrem Download-Ordner.";
+};
+document.getElementById("b-leer").onclick = () => { document.getElementById("f").reset(); document.getElementById("msg").textContent = ""; document.querySelectorAll("textarea").forEach(t => { t.style.height = ""; }); };
+document.getElementById("f").addEventListener("input", e => { if (e.target.matches("textarea")) { e.target.style.height = "auto"; e.target.style.height = (e.target.scrollHeight + 2) + "px"; } });
+</script>
+</body>
+</html>
