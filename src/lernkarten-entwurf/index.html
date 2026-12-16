@@ -510,7 +510,7 @@ function fuss(k, s){
 }
 const zeigLeer = t => (RED && FREI) || t === BLANKOTHEMA;
 function thema(t, i){
-  return '<div class="thema"><h4' + tip("Thema") + '>Thema ' + (i + 1) + (t.thema ? ": " + esc(t.thema) : "") + "</h4>" + ampel(t.ampel.length ? t.ampel : BLANKOTHEMA.ampel) +
+  return '<div class="thema"><h4' + tip("Thema") + '>' + (t.thema ? esc(t.thema) : "Thema " + (i + 1)) + "</h4>" + ampel(t.ampel.length ? t.ampel : BLANKOTHEMA.ampel) +
     '<div class="zwei">' + (t.assistent || zeigLeer(t) ? block("So zeigt es sich im Einsatz", t.assistent ? absatz(t.assistent) : LEER) : "") + (t.hintergrund || zeigLeer(t) ? block("Hintergrund", t.hintergrund ? absatz(t.hintergrund) : LEER) : "") + "</div>" +
     (RED && FREI ? block("Hinweis für die Lehrgangsleitung", t.lehrgang ? absatz(t.lehrgang) : LEER, "pruef nur-leitung") : "") + "</div>";
 }
