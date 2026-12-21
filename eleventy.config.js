@@ -16,6 +16,9 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("src/lernkarten-formular/**");
   eleventyConfig.addPassthroughCopy({ "src/lernkarten-entwurf": "lernkarten-entwurf" });
   eleventyConfig.ignores.add("src/lernkarten-entwurf/**");
+  // Vorabansicht der Lernkarten, gegliedert nach Schulleitungsaufgaben (21.12.2026): eigenständige Kopie, speichert nichts.
+  eleventyConfig.addPassthroughCopy({ "src/lernkarten-vorschau": "lernkarten-vorschau" });
+  eleventyConfig.ignores.add("src/lernkarten-vorschau/**");
   // Schulprofil für die Schulleitungs-Assistenten: eigenständige Seite, wird unverändert kopiert.
   eleventyConfig.addPassthroughCopy({ "src/schulprofil": "schulprofil" });
   eleventyConfig.ignores.add("src/schulprofil/**");
