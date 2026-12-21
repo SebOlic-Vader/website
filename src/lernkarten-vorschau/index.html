@@ -508,11 +508,12 @@ const BEREICHE = [
 ];
 // Ordnung nach Schulleitungsaufgaben (Entwurf der Redaktion, 21.12.2026). Darunter behält jede Karte ihre Art.
 const AUFGABEN = [
-  {name:"Verwalten", karten:["ASV am Gymnasium bedienen","ASV an Grund- und Mittelschulen bedienen","Auslandsaufenthalte beurlauben","Aufnahme-Navigator Gymnasium"]},
-  {name:"Recht und Datenschutz", karten:["Datenschutzfragen vorprüfen"]},
+  {name:"Verwalten", karten:["ASV am Gymnasium bedienen","ASV an Grund- und Mittelschulen bedienen","Auslandsaufenthalte beurlauben","Aufnahme-Navigator Gymnasium","Datenschutzfragen vorprüfen"]},
   {name:"Kommunizieren", karten:["Texte adressatengerecht formulieren","Medientexte erstellen"]},
   {name:"Führen und Begleiten", karten:["Herausfordernde Gespräche vorbereiten","Selbst- und Zeitmanagement verbessern"]},
-  {name:"Schule entwickeln", karten:["Umfragen erstellen"]}
+  {name:"Schule entwickeln", karten:["Umfragen erstellen"]},
+  // Recht steht als letzte Aufgabe; ob die Redaktion sie behält, ist offen (21.12.2026). Bisher ohne Lernkarte, erscheint daher nicht.
+  {name:"Recht", karten:[]}
 ];
 const aufgabe = k => AUFGABEN.find(a => a.karten.includes(String(k.title || "").trim())) || null;
 { const erste = KARTEN.findIndex(k => String(k.title || "").trim() === AUFGABEN[0].karten[0]); if (erste >= 0) aktiv = erste; }
