@@ -1,10 +1,10 @@
 # Website sebastianoelmann.de
 
-Persönliche Website mit Blog. Die Seiten entstehen aus einfachen Textdateien im Ordner `src/`; daraus baut das Werkzeug Eleventy die fertige Website in `_site/`. GitHub Pages veröffentlicht sie automatisch bei jeder Änderung auf dem Hauptzweig.
+Persönliche Website mit dem KIOSK (früher Blog). Die Seiten entstehen aus einfachen Textdateien im Ordner `src/`; daraus baut das Werkzeug Eleventy die fertige Website in `_site/`. GitHub Pages veröffentlicht sie automatisch bei jeder Änderung auf dem Hauptzweig.
 
-## Einen Blogbeitrag schreiben
+## Einen KIOSK-Beitrag schreiben
 
-**Im Browser:** `https://sebastianoelmann.de/admin/` öffnen, mit dem GitHub-Zugangsschlüssel anmelden, „Blogbeiträge“ → „Neu“. Speichern veröffentlicht den Beitrag; nach ein bis zwei Minuten ist er online. Haken bei „Entwurf“ setzen, wenn der Beitrag noch nicht erscheinen soll.
+**Im Browser:** `https://sebastianoelmann.de/admin/` öffnen, mit dem GitHub-Zugangsschlüssel anmelden, „KIOSK-Beiträge“ → „Neu“. Speichern veröffentlicht den Beitrag; nach ein bis zwei Minuten ist er online. Haken bei „Entwurf“ setzen, wenn der Beitrag noch nicht erscheinen soll.
 
 **Als Datei:** Neue Datei `src/posts/JJJJ-MM-TT-kurzer-titel.md` anlegen:
 
@@ -20,9 +20,7 @@ Hier beginnt der Text. Absätze durch Leerzeilen trennen,
 
 Das Datum kommt aus dem Dateinamen, die Adresse des Beitrags aus dem Rest (`/blog/kurzer-titel/`). Bilder in `src/assets/img/blog/` ablegen.
 
-## Eine KIOSK-Ausgabe schreiben
-
-KIOSK-Ausgaben sind normale Blogbeiträge mit der Zeile `reihe: kiosk` im Kopf (im Browser-Editor: Feld „Reihe“). Sie erscheinen im Blog und unter `/kiosk/` und erhalten automatisch das KIOSK-Titelbild. Ohne eigenes `bild` zeigen die Listen `src/assets/img/kiosk-beitrag.jpg`.
+Die Übersicht liegt unter `/kiosk/`; `/blog/` leitet dorthin weiter, die Adressen der Beiträge beginnen weiterhin mit `/blog/`. Alle Beiträge erhalten automatisch das KIOSK-Titelbild. Ohne eigenes `bild` zeigen die Listen `src/assets/img/kiosk-beitrag.jpg`; mit `listenbild` im Kopf lässt sich nur das Bild in der Liste ändern.
 
 ## Feste Angaben ändern
 

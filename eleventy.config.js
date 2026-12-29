@@ -33,13 +33,6 @@ export default function (eleventyConfig) {
       .sort((a, b) => b.date - a.date)
   );
 
-  // Ausgaben der Reihe KIOSK: Beiträge mit „reihe: kiosk“ im Kopf.
-  eleventyConfig.addCollection("kiosk", (api) =>
-    api.getFilteredByGlob("src/posts/*.md")
-      .filter((p) => !p.data.entwurf && p.data.reihe === "kiosk")
-      .sort((a, b) => b.date - a.date)
-  );
-
   eleventyConfig.addFilter("datumLang", (d) => {
     const x = new Date(d);
     return `${x.getDate()}. ${MONATE[x.getMonth()]} ${x.getFullYear()}`;

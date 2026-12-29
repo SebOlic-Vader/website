@@ -17,7 +17,7 @@ slug:
 
 collections:
   - name: beitraege
-    label: Blogbeiträge
+    label: KIOSK-Beiträge
     label_singular: Beitrag
     folder: src/posts
     create: true
@@ -31,7 +31,6 @@ collections:
       - { name: title, label: Titel, widget: string }
       - { name: date, label: Datum, widget: datetime, format: "YYYY-MM-DD", date_format: "DD.MM.YYYY", time_format: false, picker_utc: true }
       - { name: description, label: Kurzbeschreibung (Anriss in der Liste), widget: text, required: false }
-      - { name: reihe, label: Reihe, widget: select, options: [{ label: KIOSK, value: kiosk }], required: false }
       - { name: bild, label: Bild, widget: image, required: false }
       - { name: bildAlt, label: Bildbeschreibung (für Vorlesen und Suchmaschinen), widget: string, required: false }
       - { name: entwurf, label: Entwurf (noch nicht veröffentlichen), widget: boolean, default: false, required: false }

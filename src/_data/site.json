@@ -10,8 +10,8 @@
       "url": "/"
     },
     {
-      "titel": "Blog",
-      "url": "/blog/"
+      "titel": "KIOSK",
+      "url": "/kiosk/"
     },
     {
       "titel": "Werkzeuge",
@@ -24,14 +24,8 @@
   ],
   "seitenleiste": [
     {
-      "titel": "Aktuelles",
-      "url": "/blog/",
-      "unter": [
-        {
-          "titel": "KIOSK",
-          "url": "/kiosk/"
-        }
-      ]
+      "titel": "KIOSK",
+      "url": "/kiosk/"
     },
     {
       "titel": "Über mich",

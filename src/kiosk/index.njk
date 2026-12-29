@@ -7,11 +7,11 @@ bild: /assets/img/kiosk-beitrag.jpg
 description: "Sebastian Oelmann ordnet jede Woche KI-Meldungen für Unterricht und Schulalltag ein. Jede Ausgabe enthält eine Idee zum Ausprobieren."
 ---
 <h1>Das KI-Update für die Schule</h1>
-<p>Kann ein Schüler die zweite Aufgabe selbst lösen, wenn ihm ein Chatbot die erste erklärt hat? Solchen Fragen gehe ich nach, wenn ich hier jede Woche ausgewählte KI-Meldungen für Unterricht und Schulalltag einordne. In jeder Ausgabe findest du dazu eine Idee zum Ausprobieren. Neue Beiträge kannst du über den <a href="/feed.xml">RSS-Feed</a> meines Blogs abonnieren.</p>
+<p>Kann ein Schüler die zweite Aufgabe selbst lösen, wenn ihm ein Chatbot die erste erklärt hat? Solchen Fragen gehe ich nach, wenn ich hier jede Woche ausgewählte KI-Meldungen für Unterricht und Schulalltag einordne. In jeder Ausgabe findest du dazu eine Idee zum Ausprobieren. Neue Beiträge kannst du über den <a href="/feed.xml">RSS-Feed</a> abonnieren.</p>
 <ul class="liste">
-{%- for post in collections.kiosk %}
+{%- for post in collections.posts %}
   <li class="liste__eintrag">
-    <a href="{{ post.url }}" aria-hidden="true" tabindex="-1"><img class="liste__bild" src="{{ post.data.bild or '/assets/img/kiosk-beitrag.jpg' }}" alt=""></a>
+    <a href="{{ post.url }}" aria-hidden="true" tabindex="-1"><img class="liste__bild" src="{{ post.data.bild or post.data.listenbild or '/assets/img/kiosk-beitrag.jpg' }}" alt=""></a>
     <div>
       <h2 class="liste__titel"><a href="{{ post.url }}">{{ post.data.title }}</a></h2>
       <p class="datum"><svg class="ikon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h1V1h1v1h6V1h1v1h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm0 3v8h10V5H3z"/></svg><time datetime="{{ post.date | datumISO }}">{{ post.date | datumKurz }}</time></p>
@@ -20,6 +20,6 @@ description: "Sebastian Oelmann ordnet jede Woche KI-Meldungen für Unterricht u
     </div>
   </li>
 {%- else %}
-  <li>Die erste Ausgabe erscheint in Kürze.</li>
+  <li>Noch keine Beiträge.</li>
 {%- endfor %}
 </ul>
