@@ -17,7 +17,7 @@ slug:
 
 collections:
   - name: beitraege
-    label: Blogbeiträge
+    label: KIOSK-Beiträge
     label_singular: Beitrag
     folder: src/posts
     create: true

@@ -84,6 +84,16 @@ th { font-weight: 500; }
 .held--klein .held__name { font-size: clamp(24px, 3.8vw, 52px); }
 .held--klein .held__unter { font-size: clamp(15px, 1.8vw, 22px); }
 
+/* Titelbild der Reihe KIOSK */
+.held--kiosk { background-image: url(../img/kiosk-header.jpg); background-position: 84% 50%; }
+.held--kiosk .held__name { font-size: clamp(50px, 6.4vw, 92px); line-height: 1; letter-spacing: .06em; }
+.held--kiosk .held__unter { font-size: clamp(17px, 2vw, 28px); letter-spacing: .02em; }
+.held--kiosk .held__unter b { font-weight: 700; color: var(--gold); }
+@media (max-width: 640px) {
+  .held--kiosk { height: 260px; background-image: url(../img/kiosk-header-mobil.jpg); background-position: 50% 100%; align-items: flex-start; }
+  .held--kiosk .held__text { padding-top: 30px; }
+}
+
 /* Pfad (Sie sind hier) */
 .pfad { border-bottom: 1px solid var(--linie-hell); }
 .pfad ol { list-style: none; margin: 0 auto; padding: 18px 20px; max-width: var(--breite); display: flex; justify-content: center; flex-wrap: wrap; gap: 0; font-size: 15px; }

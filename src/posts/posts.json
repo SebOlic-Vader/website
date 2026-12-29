@@ -1,5 +1,6 @@
 {
   "layout": "post.njk",
   "tags": ["beitrag"],
+  "reihe": "kiosk",
   "permalink": "/blog/{{ page.fileSlug | ohneDatum }}/"
 }

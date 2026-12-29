@@ -7,7 +7,7 @@
 <meta name="description" content="{{ description or site.beschreibung }}">
 <link rel="stylesheet" href="/assets/css/style.css">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="alternate" type="application/rss+xml" title="{{ site.name }} – Blog" href="/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="{{ site.name }} – KIOSK" href="/feed.xml">
 <link rel="canonical" href="{{ site.url }}{{ page.url }}">
 <meta property="og:title" content="{{ title or site.name }}">
 <meta property="og:description" content="{{ description or site.beschreibung }}">
@@ -23,7 +23,7 @@
     <nav class="kopf__nav" aria-label="Hauptnavigation">
       <ul>
         {%- for n in site.navigation %}
-        <li><a href="{{ n.url }}"{% if page.url == n.url or (n.url != '/' and page.url.startsWith(n.url)) %} aria-current="page"{% endif %}>{{ n.titel }}</a></li>
+        <li><a href="{{ n.url }}"{% if page.url == n.url or (n.url != '/' and page.url.startsWith(n.url)) or (n.url == '/kiosk/' and reihe == 'kiosk') %} aria-current="page"{% endif %}>{{ n.titel }}</a></li>
         {%- endfor %}
       </ul>
     </nav>
@@ -38,11 +38,20 @@
   </div>
 </header>
 
+{% if reihe == 'kiosk' %}
+<section class="held held--klein held--kiosk">
+  <div class="held__text">
+    <p class="held__name">KIOSK</p>
+    <p class="held__unter"><b>KI</b>-<b>O</b>rientierung für <b>S</b>chule und <b>K</b>lassenzimmer</p>
+  </div>
+</section>
+{% else %}
 <section class="held{% if page.url != '/' %} held--klein{% endif %}" role="img" aria-label="{{ site.titelzeile }}">
   <div class="held__text">
     <p class="held__name">{{ site.titelzeile }}</p>
   </div>
 </section>
+{% endif %}
 
 {% if page.url != '/' %}
 <nav class="pfad" aria-label="Sie sind hier">
@@ -58,7 +67,7 @@
   <aside class="seite" aria-label="Bereiche">
     <ul class="seite__liste">
       {%- for s in site.seitenleiste %}
-      <li{% if page.url == s.url %} class="aktiv"{% endif %}><a href="{{ s.url }}">{{ s.titel }}</a>
+      <li{% if page.url == s.url or (s.url == '/kiosk/' and reihe == 'kiosk') %} class="aktiv"{% endif %}><a href="{{ s.url }}">{{ s.titel }}</a>
         {%- if s.unter %}
         <ul>
           {%- for u in s.unter %}
