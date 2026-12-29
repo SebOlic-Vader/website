@@ -20,6 +20,10 @@ Hier beginnt der Text. Absätze durch Leerzeilen trennen,
 
 Das Datum kommt aus dem Dateinamen, die Adresse des Beitrags aus dem Rest (`/blog/kurzer-titel/`). Bilder in `src/assets/img/blog/` ablegen.
 
+## Eine KIOSK-Ausgabe schreiben
+
+KIOSK-Ausgaben sind normale Blogbeiträge mit der Zeile `reihe: kiosk` im Kopf (im Browser-Editor: Feld „Reihe“). Sie erscheinen im Blog und unter `/kiosk/` und erhalten automatisch das KIOSK-Titelbild. Ohne eigenes `bild` zeigen die Listen `src/assets/img/kiosk-beitrag.jpg`.
+
 ## Feste Angaben ändern
 
 `src/_data/site.json`: Name, Untertitel im Titelbild, E-Mail-Adresse, Anbieterangaben für Impressum und Datenschutz, Menüpunkte. `src/ueber-mich.md`, `src/impressum.md`, `src/datenschutz.md` und `src/teamup/` sind normale Textseiten.

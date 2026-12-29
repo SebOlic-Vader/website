@@ -38,17 +38,27 @@
   </div>
 </header>
 
+{% if reihe == 'kiosk' %}
+<section class="held held--klein held--kiosk">
+  <div class="held__text">
+    <p class="held__name">KIOSK</p>
+    <p class="held__unter"><b>KI</b>-<b>O</b>rientierung für <b>S</b>chule und <b>K</b>lassenzimmer</p>
+  </div>
+</section>
+{% else %}
 <section class="held{% if page.url != '/' %} held--klein{% endif %}" role="img" aria-label="{{ site.titelzeile }}">
   <div class="held__text">
     <p class="held__name">{{ site.titelzeile }}</p>
   </div>
 </section>
+{% endif %}
 
 {% if page.url != '/' %}
 <nav class="pfad" aria-label="Sie sind hier">
   <ol>
     <li><a href="/">Start</a></li>
-    {%- if bereich %}<li><a href="{{ bereich.url }}">{{ bereich.titel }}</a></li>{% endif %}
+    {%- if reihe == 'kiosk' and page.url != '/kiosk/' %}<li><a href="/kiosk/">KIOSK</a></li>
+    {%- elif bereich %}<li><a href="{{ bereich.url }}">{{ bereich.titel }}</a></li>{% endif %}
     <li aria-current="page">{{ pfadTitel or title }}</li>
   </ol>
 </nav>

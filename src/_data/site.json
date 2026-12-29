@@ -25,7 +25,13 @@
   "seitenleiste": [
     {
       "titel": "Aktuelles",
-      "url": "/blog/"
+      "url": "/blog/",
+      "unter": [
+        {
+          "titel": "KIOSK",
+          "url": "/kiosk/"
+        }
+      ]
     },
     {
       "titel": "Über mich",

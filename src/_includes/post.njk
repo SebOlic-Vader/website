@@ -13,5 +13,5 @@ bereich:
   <div class="beitrag__text">
     {{ content | safe }}
   </div>
-  <p class="beitrag__zurueck"><a class="knopf" href="/blog/">← Alle Beiträge</a></p>
+  <p class="beitrag__zurueck">{% if reihe == 'kiosk' %}<a class="knopf" href="/kiosk/">← Alle KIOSK-Ausgaben</a>{% else %}<a class="knopf" href="/blog/">← Alle Beiträge</a>{% endif %}</p>
 </article>
